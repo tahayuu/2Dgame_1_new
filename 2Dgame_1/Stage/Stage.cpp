@@ -47,6 +47,10 @@ static auto GetAllGroups(Stage& stage) {
 		& stage.cursorBottoms,& stage.magnets,& stage.fallingTexts,& stage.decorArrows,& stage.eventChangers
 	};
 }
+
+
+
+
 // 目的: カーソル追従床の追従処理を更新する。
 static void UpdateCursorPlatform(Stage& stage, float dt, Camera2D camera,PlayerState& ps, AudioManager& audio) {
 	Vector2 mouseScreen = GetMousePosition(); // 画面座標
@@ -261,25 +265,11 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 
 	//触れると壊れるブロック
 	for (std::size_t i = 0; i < stage.touchBreakBlocks.Size(); i++) {
-		auto& tb = stage.touchBreakBlocks.Get(i);
-		if (tb.triggered && !tb.isBroken) {
-			tb.timer += dt;
-			if (tb.timer >= tb.breakDelay) {
-				AudioPlaySfx(audio, SfxId::crackRock);
-				
-				tb.isBroken = true;
-			}
-		}
+		stage.touchBreakBlocks.Get(i).UpdateBreak(dt, audio);
 	}
 
 	for (std::size_t i = 0; i < stage.bottomBreakBlocks.Size(); i++) {
-		auto& bb = stage.bottomBreakBlocks.Get(i);
-		if (!bb.triggered || bb.isBroken) continue;
-		bb.timer += dt;
-		if (bb.timer >= bb.breakDelay) {  // 各ブロック固有の breakDelay を使用
-			AudioPlaySfx(audio, SfxId::crackRock);
-			bb.isBroken = true;
-		}
+		stage.bottomBreakBlocks.Get(i).UpdateBreak(dt, audio);
 	}
 
 	//落下床

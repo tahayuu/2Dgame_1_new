@@ -4,17 +4,63 @@
 #include <vector>
 #include"Item.h"
 #include"SpriteDatabase.h"
-
+#include "IBreakable.h"
+#include "AudioManager.h"
 // ================================================================
 // GameObjects.h の役割
 // ---------------------------------------------------------------
 // ・ステージ内で使うギミック構造体を集中定義する。
 // ・更新/描画/衝突モジュールはこの共通データを参照する。
 // ================================================================
+class DelayedBreakBlock : public IBreakable {
+public:
+	Rectangle rect{};
+	bool triggered = false;
+	bool isBroken = false;
+	float timer = 0.0f;
+	float breakDelay = 0.5f;
+
+	DelayedBreakBlock() = default;
+	DelayedBreakBlock(Rectangle rect, bool triggered, bool isBroken, float timer, float breakDelay)
+		: rect(rect), triggered(triggered), isBroken(isBroken), timer(timer), breakDelay(breakDelay) {}
+
+	bool IsBroken()const override {
+		return isBroken;
+	}
+
+	void UpdateBreak(float dt, AudioManager& audio) {
+		if (!triggered || isBroken)return;
+		timer += dt;
+
+		if (timer >= breakDelay) {
+			AudioPlaySfx(audio, SfxId::crackRock);
+			isBroken = true;
+		}
+	}
+};
+
 //壊せるブロック
-struct BreakableBlock {
-	Rectangle rect;
-	bool isBroken = false;//壊れているか
+struct BreakableBlock : public IBreakable {
+	Rectangle rect{};
+	bool isBroken = false;
+
+	BreakableBlock() = default;
+
+	BreakableBlock(Rectangle rect, bool isBroken = false)
+		: rect(rect), isBroken(isBroken) {}
+
+	bool IsBroken() const override {
+		return isBroken;
+	}
+
+	void OnContact(const ContactInfo& contact, AudioManager& audio) override {
+		if (isBroken) return;
+
+		if (contact.type == BreakContactType::UpwardHit) {
+			isBroken = true;
+			AudioPlaySfx(audio, SfxId::se_naguru);
+		}
+	}
 };
 
 //アイテムブロック
@@ -524,21 +570,32 @@ struct Elevator {
 
 // 触れると壊れるブロック
 // 触れると壊れるブロック
-struct TouchBreakBlock {
-	Rectangle rect;
-	bool triggered = false;  // プレイヤーが触れたか
-	bool isBroken = false;   // 完全に壊れたか
-	float timer = 0.0f;      // 触れてからの経過時間
-	float breakDelay = 0.5f; // 壊れるまでの遅延（秒）
+struct TouchBreakBlock : public DelayedBreakBlock {
+	TouchBreakBlock() = default;
+
+	TouchBreakBlock(Rectangle rect, bool triggered = false, bool isBroken = false, float timer = 0.0f, float breakDelay = 0.5f)
+		: DelayedBreakBlock(rect, triggered, isBroken, timer, breakDelay) {}
+
+	void OnContact(const ContactInfo& contact, AudioManager& audio) override {
+		if (isBroken) return;
+
+		triggered = true;
+	}
 };
 
 //下から触れただけで壊れるブロック
-struct BottomBreakBlock {
-	Rectangle rect;
-	bool triggered = false;  // 触れたか
-	float breakDelay = 0.5f; // 壊れるまでの遅延（秒）
-	bool isBroken = false;   // 完全に壊れたか
-	float timer = 0.0f;      // 経過時間
+struct BottomBreakBlock :public DelayedBreakBlock{
+	BottomBreakBlock() = default;
+
+	BottomBreakBlock(Rectangle rect, bool triggered = false, float breakDelay = 0.5f, bool isBroken = false, float timer = 0.0f)
+		: DelayedBreakBlock(rect, triggered, isBroken, timer, breakDelay) {}
+	void OnContact(const ContactInfo& contact, AudioManager& audio) override {
+		if (isBroken) return;
+
+		if (contact.type == BreakContactType::BottomOverlap) {
+			triggered = true;
+		}
+	}
 
 };
 // 退出ドア
