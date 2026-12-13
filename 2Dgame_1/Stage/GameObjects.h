@@ -6,6 +6,7 @@
 #include"SpriteDatabase.h"
 #include "IBreakable.h"
 #include "AudioManager.h"
+#include "IMovingPlatform.h"
 // ================================================================
 // GameObjects.h の役割
 // ---------------------------------------------------------------
@@ -353,7 +354,7 @@ struct SpikeBouncer {
 
 };
 // 落下床のデータ
-struct FallingPlatform {
+struct FallingPlatform :public IMovingPlatform{
 	Rectangle rect;
 	bool isfalling;
 	bool triggered;   // 一回踏まれたか
@@ -361,6 +362,28 @@ struct FallingPlatform {
 	float timer;      // 経過時間
 	float fallSpeed;  // 落下速度
 	int detectMode = 0; // 0 = 両方、１＝プレイヤーのみ、２＝ボールのみ
+	
+	Vector2 delta{};
+	FallingPlatform() = default;
+
+	FallingPlatform(Rectangle rect, bool isfalling = false, bool triggered = false, float fallDelay = 0.0f, float timer = 0.0f, float fallSpeed = 0.0f, int detectMode = 0)
+		: rect(rect), isfalling(isfalling), triggered(triggered), fallDelay(fallDelay), timer(timer), fallSpeed(fallSpeed), detectMode(detectMode) {}
+
+	Rectangle GetBounds() const override {
+		return rect;
+	}
+
+	void UpdateMotion(float dt)override {
+		Vector2 prevPos = { rect.x,rect.y };
+		if (isfalling) {
+			rect.y += fallSpeed * dt;
+		}
+		delta = { rect.x - prevPos.x,rect.y - prevPos.y };
+	}
+	Vector2 GetDelta()const override {
+		return delta;
+	}
+
 };
 
 //往復上昇床
