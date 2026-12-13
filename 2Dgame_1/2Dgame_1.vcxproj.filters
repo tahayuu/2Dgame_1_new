@@ -100,6 +100,9 @@
     <Filter Include="ソース ファイル\Texture">
       <UniqueIdentifier>{f54890e1-068d-4363-9e57-87742d38ad9c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ヘッダー ファイル\GimmickGroup.h">
+      <UniqueIdentifier>{ee5cabcc-acdc-49cd-ad1a-bd111e383964}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -326,11 +329,14 @@
     <ClInclude Include="Other\StageSnapPuzzle.h">
       <Filter>ヘッダー ファイル\Other</Filter>
     </ClInclude>
-    <ClInclude Include="IGimmickGroup.h">
-      <Filter>ヘッダー ファイル\Stage</Filter>
-    </ClInclude>
     <ClInclude Include="Stage\GimmickGroup.h">
-      <Filter>ヘッダー ファイル\Stage</Filter>
+      <Filter>ヘッダー ファイル\GimmickGroup.h</Filter>
+    </ClInclude>
+    <ClInclude Include="IGimmickGroup.h">
+      <Filter>ヘッダー ファイル\GimmickGroup.h</Filter>
+    </ClInclude>
+    <ClInclude Include="IBreakable.h">
+      <Filter>ヘッダー ファイル\GimmickGroup.h</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
