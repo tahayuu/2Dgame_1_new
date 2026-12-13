@@ -274,20 +274,18 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 
 	//落下床
 	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) {
-		auto& fp = stage.fallingPlatforms.Get(i);//短縮名..毎回stage.fallingPlatforms.Get(i)と書くのは面倒 &はコピー防ぐため
-		if (fp.triggered && !fp.isfalling) {//「踏まれている かつ まだ落ちていない」
+		auto& fp = stage.fallingPlatforms.Get(i);
+
+		if (fp.triggered && !fp.isfalling) {
 			fp.timer += dt;
 			if (fp.timer >= fp.fallDelay) {
 				fp.isfalling = true;
 				AudioPlaySfx(audio, SfxId::pull);
 			}
 		}
-
-		if (fp.isfalling) {
-			fp.rect.y += fp.fallSpeed * dt; //変化量 = 速度 × 時間
-		
-		}
+		fp.UpdateMotion(dt);
 	}
+
 	if (!mouseConsumed) {
 		//カーソル追従床
 		UpdateCursorPlatform(stage, dt, camera, ps,audio);

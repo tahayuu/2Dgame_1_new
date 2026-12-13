@@ -69,7 +69,7 @@ static bool IsGimmickDrawnInline(const Stage& stage, const Rectangle& rect) {
 	// エレベーター
 	for (int i = 0; i < stage.elevatorCount; i++) if (IsSameRect(stage.elevatorsInit[i].rect, rect)) return true;
 	// 落下床
-	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) if (IsSameRect(stage.fallingPlatforms.GetInitial(i).rect, rect)) return true;
+	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) if (IsSameRect(stage.fallingPlatforms.GetInitial(i).GetBounds(), rect)) return true;
 	// 上昇床
 	for (int i = 0; i < stage.upRisingPlatforms.Size(); i++) if (IsSameRect(stage.upRisingPlatforms.GetInitial(i).rect, rect)) return true;
 	// 往復上昇床
@@ -405,8 +405,8 @@ void StageDraw(
 	//落下床
 	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) {
 		const auto& fp = stage.fallingPlatforms.Get(i);
-		if (!TryDrawMovingGimmickSprite(stage, stage.fallingPlatforms.GetInitial(i).rect, fp.rect)) {
-			DrawRectangleRec(fp.rect, GRAY);
+		if (!TryDrawMovingGimmickSprite(stage, stage.fallingPlatforms.GetInitial(i).GetBounds(), fp.GetBounds())) {
+			DrawRectangleRec(fp.GetBounds(), GRAY);
 		}
 	}
 	//とげ
@@ -573,7 +573,7 @@ void StageDraw(
 	//壊せるブロック
 	for (std::size_t i = 0; i < stage.breakableBlocks.Size(); i++) {
 		const auto& nb = stage.breakableBlocks.Get(i);
-		if (nb.isBroken) continue;
+		if (nb.IsBroken()) continue;
 		if (HasSpriteOverride(stage, nb.rect)) continue;
 
 		if (stage.theme.normalBlock.id != 0) {
@@ -679,7 +679,7 @@ void StageDraw(
 	//触れると壊れるブロック
 	for (std::size_t i = 0; i < stage.touchBreakBlocks.Size(); i++) {
 		const auto& tb = stage.touchBreakBlocks.Get(i);
-		if (tb.isBroken) continue;
+		if (tb.IsBroken()) continue;
 
 		// 崩壊進行度（0.0〜1.0）
 		float progress = tb.triggered ? (tb.timer / tb.breakDelay) : 0.0f;
@@ -712,7 +712,7 @@ void StageDraw(
 	//下から触れただけで壊れるブロック
 	for (std::size_t i = 0; i < stage.bottomBreakBlocks.Size(); i++) {
 		const auto& bb = stage.bottomBreakBlocks.Get(i);
-		if (bb.isBroken) continue;
+		if (bb.IsBroken()) continue;
 		if (HasSpriteOverride(stage, bb.rect)) continue;
 
 		float progress = bb.triggered ? (bb.timer / bb.breakDelay) : 0.0f;
