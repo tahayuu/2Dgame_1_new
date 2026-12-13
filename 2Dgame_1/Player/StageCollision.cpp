@@ -1013,9 +1013,9 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 	//触れると壊れるブロック
 	for (std::size_t i = 0; i < stage.touchBreakBlocks.Size(); i++) {
 		auto& tb = stage.touchBreakBlocks.Get(i);
-		if (tb.isBroken) continue;
+		if (tb.IsBroken()) continue;
 		if (ResolveSolidXPlayer(tb.rect, player, velocity, prevPlayer, stage.gravityReversed)) {
-			tb.triggered = true;
+			tb.OnContact({ BreakContactType::Touch }, audio);
 		}
 	}
 
@@ -1069,14 +1069,14 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 	//触れると壊れるブロック
 	for (std::size_t i = 0; i < stage.touchBreakBlocks.Size(); i++) {
 		auto& tb = stage.touchBreakBlocks.Get(i);
-		if (tb.isBroken) continue;
+		if (tb.IsBroken()) continue;
 		if (ResolveSolidYPlayer(tb.rect, player, velocity, prev, stage.gravityReversed)) {
 			onGround = true;
-			tb.triggered = true; // 上に乗っても崩壊開始
+			tb.OnContact({BreakContactType::Touch},audio); // 上に乗っても崩壊開始
 		}
 		// 下からジャンプで当たった場合も検知
 		if (!tb.triggered && CheckCollisionRecs(player, tb.rect)) {
-			tb.triggered = true;
+			tb.OnContact({ BreakContactType::Touch }, audio);
 		}
 	}
 

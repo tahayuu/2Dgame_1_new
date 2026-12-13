@@ -129,9 +129,6 @@
     <ClCompile Include="Player\PlayerVisual.cpp">
       <Filter>ソース ファイル\Player</Filter>
     </ClCompile>
-    <ClCompile Include="Player\StageCollision.cpp">
-      <Filter>ソース ファイル\Player</Filter>
-    </ClCompile>
     <ClCompile Include="StageInit\StageInit_3.cpp">
       <Filter>ソース ファイル\Stage.Init</Filter>
     </ClCompile>
@@ -212,6 +209,9 @@
     </ClCompile>
     <ClCompile Include="Other\TitleTransition.cpp">
       <Filter>ソース ファイル\Other</Filter>
+    </ClCompile>
+    <ClCompile Include="Player\StageCollision.cpp">
+      <Filter>ソース ファイル\Stage</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

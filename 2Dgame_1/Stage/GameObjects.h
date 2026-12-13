@@ -60,6 +60,9 @@ struct BreakableBlock : public IBreakable {
 			isBroken = true;
 			AudioPlaySfx(audio, SfxId::se_naguru);
 		}
+		else if (contact.type == BreakContactType::BallHit) {
+			isBroken = true;
+		}
 	}
 };
 
