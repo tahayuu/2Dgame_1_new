@@ -22,12 +22,31 @@
 // ・描画(StageDraw)や当たり判定(StageCollision/StageHazard)と責務を分離している。
 // ================================================================
 
-static auto GetCommonGroups(Stage& stage) {
-	return std::array<IGimmickGroup*, 1>{
-		&stage.touchBreakBlocks
+static auto GetResetGroups(Stage& stage) {
+	return std::array<IGimmickGroup*, 22>{
+		&stage.touchBreakBlocks,& stage.gravityBlocks,& stage.itemBlocks,& stage.breakableBlocks,
+		& stage.clearBlocksX,& stage.buttonBlocks,& stage.deathBlocks,& stage.bottomBreakBlocks,
+        & stage.commentBlocks,& stage.cursorBottoms,& stage.tempFloors,& stage.tempFloorSwitches,
+		& stage.icePlatforms,& stage.fallingPlatforms,& stage.knockBackWalls,& stage.upRisingPlatforms,
+	    & stage.upDouwnPlatforms,& stage.rotatingBalls,& stage.moveRotatingBalls,
+		& stage.rollingBalls,& stage.jumpPlatfroms,& stage.craneLaunchPads
 	};
 }
+static auto GetAllGroups(Stage& stage) {
+	return std::array<IGimmickGroup*, 34>{
+		&stage.touchBreakBlocks,& stage.bottomBreakBlocks,& stage.gravityBlocks,& stage.buttonBlocks,& stage.itemBlocks,
+		& stage.deathBlocks,& stage.breakableBlocks,& stage.clearBlocks,& stage.clearBlocksX,& stage.commentBlocks,
+	
+		& stage.tempFloors,& stage.tempFloorSwitches,& stage.icePlatforms,& stage.moveDownPlatforms,
+		& stage.jumpPlatfroms,& stage.knockBackWalls,& stage.fallingPlatforms,& stage.upRisingPlatforms,
+		& stage.upDouwnPlatforms,& stage.craneLaunchPads,& stage.spikeBouncers,
 
+        & stage.moveHazards,& stage.moveHazardsExtY,& stage.moveDownHazardsExtY,& stage.moveHazardsRight,
+		& stage.trackingHazards,& stage.rotatingBalls,& stage.moveRotatingBalls,& stage.rollingBalls,
+	
+		& stage.cursorBottoms,& stage.magnets,& stage.fallingTexts,& stage.decorArrows,& stage.eventChangers
+	};
+}
 // 目的: カーソル追従床の追従処理を更新する。
 static void UpdateCursorPlatform(Stage& stage, float dt, Camera2D camera,PlayerState& ps, AudioManager& audio) {
 	Vector2 mouseScreen = GetMousePosition(); // 画面座標
@@ -849,30 +868,9 @@ void UpdateSavePoints(Stage& stage, PlayerState& playerState, AudioManager& audi
 void StageReset(Stage& stage) {
 	// GimmickGroup に移行済みのステージ系ギミックをまとめて復元。
 	// 動くトゲ・落下文字・追尾トゲは HazardReset() 側で別に復元する。
-	for (auto* group : GetCommonGroups(stage)) {
+	for (auto* group : GetResetGroups(stage)) {
 		group->Reset();
 	}
-	stage.gravityBlocks.Reset();
-	stage.itemBlocks.Reset();
-	stage.breakableBlocks.Reset();
-	stage.clearBlocksX.Reset();
-	stage.buttonBlocks.Reset();
-	stage.deathBlocks.Reset();
-	stage.bottomBreakBlocks.Reset();
-	stage.commentBlocks.Reset();
-	stage.cursorBottoms.Reset();
-	stage.tempFloors.Reset();
-	stage.tempFloorSwitches.Reset();
-	stage.icePlatforms.Reset();
-	stage.fallingPlatforms.Reset();
-	stage.knockBackWalls.Reset();
-	stage.upRisingPlatforms.Reset();
-	stage.upDouwnPlatforms.Reset();
-	stage.rotatingBalls.Reset();
-	stage.moveRotatingBalls.Reset();
-	stage.rollingBalls.Reset();
-	stage.jumpPlatfroms.Reset();
-	stage.craneLaunchPads.Reset();
 
 	// GimmickGroup に未移行の配列・その他の状態は従来の方法で復元する。
 	stage.gravityCooldown = 0.0f;
@@ -930,46 +928,11 @@ void StageClear(Stage& stage) {
 
 	// 移行済みの全GimmickGroupの登録件数をまとめてクリア（34種類）。
 	// ブロック・スイッチ系
-	for (auto* group : GetCommonGroups(stage)) {
+	for (auto* group : GetAllGroups(stage)) {
 		group->Clear();
 	}
 
-	stage.bottomBreakBlocks.Clear();
-	stage.gravityBlocks.Clear();
-	stage.buttonBlocks.Clear();
-	stage.itemBlocks.Clear();
-	stage.deathBlocks.Clear();
-	stage.breakableBlocks.Clear();
-	stage.clearBlocks.Clear();
-	stage.clearBlocksX.Clear();
-	stage.commentBlocks.Clear();
-	// 床・移動ギミック系
-	stage.tempFloors.Clear();
-	stage.tempFloorSwitches.Clear();
-	stage.icePlatforms.Clear();
-	stage.moveDownPlatforms.Clear();
-	stage.jumpPlatfroms.Clear();
-	stage.knockBackWalls.Clear();
-	stage.fallingPlatforms.Clear();
-	stage.upRisingPlatforms.Clear();
-	stage.upDouwnPlatforms.Clear();
-	stage.craneLaunchPads.Clear();
-	stage.spikeBouncers.Clear();
-	// トゲ・鉄球系
-	stage.moveHazards.Clear();
-	stage.moveHazardsExtY.Clear();
-	stage.moveDownHazardsExtY.Clear();
-	stage.moveHazardsRight.Clear();
-	stage.trackingHazards.Clear();
-	stage.rotatingBalls.Clear();
-	stage.moveRotatingBalls.Clear();
-	stage.rollingBalls.Clear();
-	// その他（演出・連動・装飾）
-	stage.cursorBottoms.Clear();
-	stage.magnets.Clear();
-	stage.fallingTexts.Clear();
-	stage.decorArrows.Clear();
-	stage.eventChangers.Clear();
+
 
 	// 未移行の配列やその他のステージ状態もリセットする。
 
