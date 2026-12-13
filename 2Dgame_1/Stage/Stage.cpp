@@ -12,6 +12,7 @@
 #include "EnemyManager.h"
 #include "ItemManager.h"
 #include "player.h"
+#include "IGimmickGroup.h"
 #include <cmath>
 
 // ================================================================
@@ -20,6 +21,12 @@
 // ・ステージ内ギミックの状態更新、初期化、リセット処理を実装する。
 // ・描画(StageDraw)や当たり判定(StageCollision/StageHazard)と責務を分離している。
 // ================================================================
+
+static auto GetCommonGroups(Stage& stage) {
+	return std::array<IGimmickGroup*, 1>{
+		&stage.touchBreakBlocks
+	};
+}
 
 // 目的: カーソル追従床の追従処理を更新する。
 static void UpdateCursorPlatform(Stage& stage, float dt, Camera2D camera,PlayerState& ps, AudioManager& audio) {
@@ -842,7 +849,9 @@ void UpdateSavePoints(Stage& stage, PlayerState& playerState, AudioManager& audi
 void StageReset(Stage& stage) {
 	// GimmickGroup に移行済みのステージ系ギミックをまとめて復元。
 	// 動くトゲ・落下文字・追尾トゲは HazardReset() 側で別に復元する。
-	stage.touchBreakBlocks.Reset();
+	for (auto* group : GetCommonGroups(stage)) {
+		group->Reset();
+	}
 	stage.gravityBlocks.Reset();
 	stage.itemBlocks.Reset();
 	stage.breakableBlocks.Reset();
@@ -921,7 +930,10 @@ void StageClear(Stage& stage) {
 
 	// 移行済みの全GimmickGroupの登録件数をまとめてクリア（34種類）。
 	// ブロック・スイッチ系
-	stage.touchBreakBlocks.Clear();
+	for (auto* group : GetCommonGroups(stage)) {
+		group->Clear();
+	}
+
 	stage.bottomBreakBlocks.Clear();
 	stage.gravityBlocks.Clear();
 	stage.buttonBlocks.Clear();
