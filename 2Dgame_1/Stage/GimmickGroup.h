@@ -2,11 +2,12 @@
 #include<array>
 #include<cstddef>
 #include<stdexcept>
+#include"IGimmickGroup.h"
 
 template<typename T, std::size_t N>//typename Tによって型を固定せずクラスを定義できるようになる
 //templateを使うことですべて同じGimmickGroupクラスを使えるようになる
 
-class GimmickGroup {
+class GimmickGroup :public IGimmickGroup {
 private:
 	//データを自分で所有
 	std::array<T, N> objects{};
@@ -16,13 +17,13 @@ private:
 
 public:
 
-	void Reset() {
+	void Reset() override{
 		for (std::size_t i = 0; i < count; i++) {
 			objects[i] = initialObjects[i];
 		}
 	}
 
-	void SaveInitialState() {
+	void SaveInitialState() override{
 		for (std::size_t i = 0; i < count; i++) {
 			initialObjects[i] = objects[i];
 		}
@@ -86,7 +87,7 @@ public:
 		return count;
 	}
 
-	void Clear() {//管理しているギミックをすべて削除する関数
+	void Clear() override{//管理しているギミックをすべて削除する関数
 		count = 0;
 	}
 };

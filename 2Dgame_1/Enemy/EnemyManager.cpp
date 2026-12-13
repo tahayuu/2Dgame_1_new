@@ -21,8 +21,9 @@ void EnemyManager::Init()
 void EnemyManager::Spawn(EnemyType Type, Vector2 pos){
 	//•	ステージ上に敵を出現させる（プレイヤーが近づいたときなどに呼ぶ想定）
 	auto enemy = CreateEnemy(Type, pos);
-	if (enemy) enemies.push_back(std::move(enemy));
+	if (enemy) enemies.push_back(std::move(enemy));//所有権を移動
 }
+
 //敵とプレイヤーの当たり判定
 // 目的: 各敵の接触判定を回し、プレイヤー接触情報を1つに集約する。
 void EnemyManager::EnemyCollisionAll(const Rectangle& player, float dt, Vector2& velocity, AudioManager& audio) {
