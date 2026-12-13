@@ -627,34 +627,8 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 	}
 
 	//往復上昇床
-	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
-		auto& ud = stage.upDouwnPlatforms.Get(i);
-		if (ud.isrising) {
-
-			if (ud.goingUp) {
-				ud.rect.y -= ud.riseSpeed * dt;
-				if (ud.rect.y < ud.upperY) {
-					ud.rect.y = ud.upperY;
-					ud.timer += dt;
-					if (ud.timer > ud.stopTimer) {
-						ud.goingUp = false;
-						ud.timer = 0.0f;
-					}
-				}
-			}
-			else {
-				ud.rect.y += ud.fallSpeed * dt;
-				if (ud.rect.y > ud.lowerY) {
-					ud.rect.y = ud.lowerY;
-					ud.timer += dt;
-					if (ud.timer > ud.stopTimer) {
-						ud.timer = 0.0f;
-						ud.goingUp = true;
-					}
-				}
-
-			}
-		}
+	for (std::size_t i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
+		stage.upDouwnPlatforms.Get(i).UpdateMotion(dt);
 	}
 
 	//スイッチによって動作する床

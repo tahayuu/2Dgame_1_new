@@ -660,7 +660,7 @@ static void MoveWithPlayer(const Stage& stage, Rectangle& player, Vector2& veloc
 		// 遅延完了後で、かつプレイヤーが乗っている場合のみ移動
 		if (mpx.ismoved && mpx.onplayer) {
 			Vector2 delta = mpx.GetDelta();
-			player.x = delta.x;
+			player.x += delta.x;
 		}
 	}
 }
@@ -702,7 +702,6 @@ static void MoveWithUpDownPlatform(const Stage& stage, Rectangle& player, Vector
 				player.y += ud.fallSpeed * dt;
 				velocity.y = 0;
 			}
-
 		}
 	}
 }
@@ -944,7 +943,7 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 	}
     //往復上昇床
 	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
-		ResolveSolidX(stage.upDouwnPlatforms.Get(i).rect,player,velocity, prevPlayer);
+		ResolveSolidX(stage.upDouwnPlatforms.Get(i).GetBounds(), player, velocity, prevPlayer);
 	}
 	//落下床
 	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) {
@@ -1405,15 +1404,19 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 		stage.upDouwnPlatforms.Get(i).onUpDownPlatform = false;
 	}
 	//往復上昇床
-	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
+	for (std::size_t i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
 		auto& ud = stage.upDouwnPlatforms.Get(i);
-		Rectangle prevSolid = ud.rect;
+		Rectangle prevSolid = ud.GetBounds();
+
 		if (ud.goingUp || ud.isrising) prevSolid.y += ud.riseSpeed * dt;
-		bool landed = ResolveSolidYForMovingSolid(ud.rect, prevSolid, player, velocity, prev);
-		if(landed){
-			onGround=true;
+
+		bool landed = ResolveSolidYForMovingSolid(ud.GetBounds(), prevSolid, player, velocity, prev);
+
+		if (landed) {
+			onGround = true;
 			ud.onUpDownPlatform = true;
 		}
+
 		if (!ud.isrising) {
 			ud.isrising = true;
 			ud.timer = 0.0f;
