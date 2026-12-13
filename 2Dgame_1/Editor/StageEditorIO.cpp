@@ -236,7 +236,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 // p0=moveSpeed, p1=moveDistance, p2=delay
                 m.rect = o.rect; m.moveSpeed = o.params[0]; m.moveDistance = o.params[1];
                 m.timer = 0; m.delay = o.params[2]; m.triggerd = false; m.ismoved = false; m.onplayer = false;
-                m.initialX = o.rect.x;  // 初期X座標を記録
+                m.initialX = o.rect.x;  	m.prevX = o.rect.x;// 初期X座標を記録
                 stage.moveplatformsXInit[i] = m;
             }break;
         case EditorObjectType::MOVEPLATFORMYXY:

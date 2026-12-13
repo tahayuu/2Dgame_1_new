@@ -307,16 +307,8 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 				mpx.ismoved = true;
 			}
 		}
-		// 前フレームのX座標を保存（移動量計算用）
-		mpx.prevX = mpx.rect.x;
 
-		if (mpx.ismoved) {
-			mpx.rect.x += mpx.moveSpeed * dt;
-			// 初期X座標 + 移動距離に達したら止める（相対移動として判定）
-			if (mpx.rect.x >= mpx.initialX + mpx.moveDistance) {
-				mpx.rect.x = mpx.initialX + mpx.moveDistance;
-			}
-		}
+		mpx.UpdateMotion(dt);
 	}
 
 	//動く床YXY
