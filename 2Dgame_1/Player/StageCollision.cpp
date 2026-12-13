@@ -949,7 +949,7 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 	}
 	//落下床
 	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) {
-		ResolveSolidX(stage.fallingPlatforms.Get(i).rect, player, velocity, prevPlayer);
+		ResolveSolidX(stage.fallingPlatforms.Get(i).GetBounds(), player, velocity, prevPlayer);
 	}
 
 	//ジャンプ台
@@ -976,7 +976,7 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 	//壊れるブロック
 	for (std::size_t i = 0; i < stage.breakableBlocks.Size(); i++) {
 		const auto& bb = stage.breakableBlocks.Get(i);
-		if (!bb.isBroken) {
+		if (!bb.IsBroken()) {
 			ResolveSolidX(bb.rect, player, velocity, prevPlayer);
 		}
 	}
@@ -1022,7 +1022,7 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 	//下から触れただけで壊れるブロック（X方向：横からは壊れず押し戻すのみ）
 	for (std::size_t i = 0; i < stage.bottomBreakBlocks.Size(); i++) {
 		const auto& bb = stage.bottomBreakBlocks.Get(i);
-		if (bb.isBroken) continue;
+		if (bb.IsBroken()) continue;
 		ResolveSolidXPlayer(bb.rect, player, velocity, prevPlayer, stage.gravityReversed);
 	}
 
@@ -1328,7 +1328,7 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 	//落下床
 	for (int i = 0; i < stage.fallingPlatforms.Size(); i++) {
 		auto& fp = stage.fallingPlatforms.Get(i);
-		bool landed = ResolveSolidYPlayer(fp.rect, player, velocity, prev, stage.gravityReversed);
+		bool landed = ResolveSolidYPlayer(fp.GetBounds(), player, velocity, prev, stage.gravityReversed);
 		if (landed) {
 			onGround = true;
 			// detectMode: 0=両方, 1=プレイヤーのみ, 2=ボールのみ
@@ -1505,7 +1505,7 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 	//壊れるブロック
 	for (std::size_t i = 0; i < stage.breakableBlocks.Size(); i++) {
 		const auto& bb = stage.breakableBlocks.Get(i);
-		if(!bb.isBroken){
+		if(!bb.IsBroken()){
 			if(ResolveSolidYPlayer(bb.rect,player,velocity, prev, stage.gravityReversed)){
 				onGround=true;
 
@@ -1516,7 +1516,7 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 	//下から触れただけで壊れるブロック（Y方向：上からの着地・横は壊れず当たり判定あり、下から触れたら TryBreakFromBelowOnly 処理済み）
 	for (std::size_t i = 0; i < stage.bottomBreakBlocks.Size(); i++) {
 		auto& bb = stage.bottomBreakBlocks.Get(i);
-		if (bb.isBroken) continue;
+		if (bb.IsBroken()) continue;
 		if (ResolveSolidYPlayer(bb.rect, player, velocity, prev, stage.gravityReversed)) {
 			onGround = true;
 		}
@@ -1705,19 +1705,18 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 				bb.OnContact({BreakContactType::BallHit},audio);
 			}
 		}
-		// 落下床との当たり判定（鉄球が触れたら落下開始）
-		for (int f = 0; f < stage.fallingPlatforms.Size(); f++) {
-    auto& fp = stage.fallingPlatforms.Get(f);
-    if (fp.triggered || fp.isfalling) continue;
+		//落下床との当たり判定（鉄球が触れたら落下開始）
+		for (std::size_t f = 0; f < stage.fallingPlatforms.Size(); f++) {
+			auto& fp = stage.fallingPlatforms.Get(f);
+			if (fp.triggered || fp.isfalling) continue;
 
-    // detectMode: 0=両方, 1=プレイヤーのみ, 2=ボールのみ
-    if (!(fp.detectMode == 0 || fp.detectMode == 2)) continue;
+			if (!(fp.detectMode == 0 || fp.detectMode == 2)) continue;
 
-    if (CheckCollisionCircleRec(rb.center, rb.radius, fp.rect)) {
-        fp.triggered = true;
-        fp.timer = 0.0f;
-    }
-}
+			if (CheckCollisionCircleRec(rb.center, rb.radius, fp.GetBounds())) {
+				fp.triggered = true;
+				fp.timer = 0.0f;
+			}
+		}
 	}
 
 	for (int i = 0; i < stage.craneLaunchPads.Size(); i++) {
