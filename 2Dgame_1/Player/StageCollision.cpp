@@ -659,9 +659,8 @@ static void MoveWithPlayer(const Stage& stage, Rectangle& player, Vector2& veloc
 		const auto& mpx = stage.movePlatformsX[i];
 		// 遅延完了後で、かつプレイヤーが乗っている場合のみ移動
 		if (mpx.ismoved && mpx.onplayer) {
-			// 床の移動量をプレイヤーに適用（床と同じだけ移動させる）
-			float moveAmount = mpx.rect.x - mpx.prevX;//床の移動量
-			player.x += moveAmount;//プレイヤーを床と同じだけ移動させる
+			Vector2 delta = mpx.GetDelta();
+			player.x = delta.x;
 		}
 	}
 }
@@ -971,7 +970,7 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 
 	//移動床X
 	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		ResolveSolidX(stage.movePlatformsX[i].rect, player, velocity, prevPlayer);
+		ResolveSolidX(stage.movePlatformsX[i].GetBounds(), player, velocity, prevPlayer);
 	}
 	//壊れるブロック
 	for (std::size_t i = 0; i < stage.breakableBlocks.Size(); i++) {
@@ -1428,15 +1427,16 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 
 	//移動床X
 	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		bool landed = ResolveSolidYPlayer(stage.movePlatformsX[i].rect, player, velocity, prev, stage.gravityReversed);
 		auto& mpx = stage.movePlatformsX[i];
+		bool landed = ResolveSolidYPlayer(mpx.GetBounds(), player, velocity, prev, stage.gravityReversed);
+
 		if (landed) {
-			onGround = true;// Y方向の着地判定
-		 mpx.onplayer = true;// プレイヤーが移動床に乗っているフラグ
-		}else if(!landed){
+			onGround = true;
+			mpx.onplayer = true;
+		}
+		else {
 			mpx.onplayer = false;
-	
-	 }
+		}
 	}
 	// 移動床YXY
 	for (int i = 0; i < stage.movePlatformCountYXY; i++) {
