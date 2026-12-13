@@ -509,14 +509,14 @@ static void TrySpawnClearFromSide(Stage& stage, const Rectangle& prev/*前フレ
 static void TryBreakFromBelow(Stage& stage, const Rectangle& prev/*前フレームのプレイヤーの位置*/, Rectangle& player, Vector2& velocity, AudioManager& audio) {
 	for (std::size_t i = 0; i < stage.breakableBlocks.Size(); i++) {
 		auto& bb = stage.breakableBlocks.Get(i);
-		if (bb.isBroken)continue; // 既に壊れ済みなら次へ
+		if (bb.IsBroken())continue; // 既に壊れ済みなら次へ
 		Rectangle c = bb.rect;
 		bool hitNow = CheckCollisionRecs(player, c);//今プレイヤーと重なっているのか
 		bool wasBelow = (prev.y >= c.y + c.height); //前のフレームではブロックの下にいたか？
-		bool goingUp = (velocity.y < 0);            //上向きに動いているか？
+		bool goingUp = (velocity.y < 0);//上向きに動いているか？
+
 		if (hitNow && wasBelow && goingUp) {//下からジャンプで突き上げた
-			bb.isBroken = true;
-			AudioPlaySfx(audio, SfxId::se_naguru);
+			bb.OnContact({BreakContactType::UpwardHit},audio);
 			player.y = c.y + c.height;
 			velocity.y = 0;
 			return;
@@ -732,10 +732,10 @@ static Rectangle ScaleRectCenter(const Rectangle& r, float scale) {
 
 //下から触れただけで壊れるブロック
 //ブロック下面がプレイヤー上部と重なった時点で自動的にトリガー
-static void TryBreakFromBelowOnly(Stage& stage, const Rectangle& prev, Rectangle& player, Vector2& velocity) {
+static void TryBreakFromBelowOnly(Stage& stage, const Rectangle& prev, Rectangle& player, Vector2& velocity,AudioManager& audio) {
 	for (std::size_t i = 0; i < stage.bottomBreakBlocks.Size(); i++) {
 		auto& bb = stage.bottomBreakBlocks.Get(i);
-		if (bb.isBroken || bb.triggered) continue;
+		if (bb.IsBroken() || bb.triggered) continue;
 
 		Rectangle c = bb.rect;
 
@@ -752,7 +752,7 @@ static void TryBreakFromBelowOnly(Stage& stage, const Rectangle& prev, Rectangle
 		bool blockBottomInPlayer = (blockBottom >= player.y) && (blockBottom <= player.y + player.height);
 
 		if (playerIsBelow && blockBottomInPlayer) {
-			bb.triggered = true; // 崩壊開始（物理は ResolveSolidYPlayer に任せる）
+			bb.OnContact({ BreakContactType::BottomOverlap }, audio); // 崩壊開始（物理は ResolveSolidYPlayer に任せる）
 		}
 	}
 }
@@ -1060,7 +1060,7 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 
     TrySpawnClearFromBelow(stage, prevPlayer, player, velocity, audio);
     TryBreakFromBelow(stage, prevPlayer, player, velocity, audio);
-	TryBreakFromBelowOnly(stage, prevPlayer, player, velocity);
+	TryBreakFromBelowOnly(stage, prevPlayer, player, velocity,audio);
     TryActivateButtonBlock(stage, prevPlayer, player, velocity); 
 	TryActivateGravityBlock(stage, prevPlayer, player, velocity);
     bool onGround = false;
@@ -1699,10 +1699,10 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 		// 壊せるブロックとの当たり判定（鉄球で破壊）
 		for (std::size_t b = 0; b < stage.breakableBlocks.Size(); b++) {
 			auto& bb = stage.breakableBlocks.Get(b);
-			if (bb.isBroken) continue;
+			if (bb.IsBroken()) continue;
 
 			if (CheckCollisionCircleRec(rb.center, rb.radius, bb.rect)) {
-				bb.isBroken = true;
+				bb.OnContact({BreakContactType::BallHit},audio);
 			}
 		}
 		// 落下床との当たり判定（鉄球が触れたら落下開始）
