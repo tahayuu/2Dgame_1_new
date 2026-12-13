@@ -2,7 +2,7 @@
 struct AudioManager;
 
 enum class BreakContactType {
-	Touch,BottomOverlap,UpwardHit
+	Touch,BottomOverlap,UpwardHit,BallHit
 };
 
 struct ContactInfo
