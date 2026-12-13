@@ -355,13 +355,13 @@ struct SpikeBouncer {
 };
 // 落下床のデータ
 struct FallingPlatform :public IMovingPlatform{
-	Rectangle rect;
-	bool isfalling;
-	bool triggered;   // 一回踏まれたか
-	float fallDelay;  // 踏んでから落ちるまで
-	float timer;      // 経過時間
-	float fallSpeed;  // 落下速度
-	int detectMode = 0; // 0 = 両方、１＝プレイヤーのみ、２＝ボールのみ
+	Rectangle rect{};
+	bool isfalling = false;
+	bool triggered = false;
+	float fallDelay = 0.0f;
+	float timer = 0.0f;
+	float fallSpeed = 0.0f;
+	int detectMode = 0;
 	
 	Vector2 delta{};
 	FallingPlatform() = default;
