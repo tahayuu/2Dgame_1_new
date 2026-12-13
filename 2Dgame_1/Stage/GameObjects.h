@@ -246,17 +246,34 @@ struct BatteryHuman {
 };
 
 //乗ると動く床のデータ(x方向)
-struct MovePlatformX {
-	float moveSpeed;
-	float moveDistance;
-	float timer;
-	float delay;
-	bool triggerd;//一回踏まれたか
-	bool ismoved;//動いているか
-	bool onplayer;//プレイヤーが乗っているか
-	Rectangle rect;
-	float initialX;  // 初期X座標（相対移動の基準点）
-	float prevX;     // 前フレームのX座標（移動量計算用）
+struct MovePlatformX :public IMovingPlatform{
+	float moveSpeed = 0.0f;
+	float moveDistance = 0.0f;
+	float timer = 0.0f;
+	float delay = 0.0f;
+	bool triggerd = false;
+	bool ismoved = false;
+	bool onplayer = false;
+	Rectangle rect{};
+	float initialX = 0.0f;
+	float prevX = 0.0f;
+
+	Rectangle GetBounds() const override {
+		return rect;
+	}
+	void UpdateMotion(float dt)override {
+		if (ismoved) {
+			rect.x += moveSpeed * dt;
+
+			if (rect.x >= initialX + moveDistance) {
+				rect.x = initialX + moveDistance;
+			}
+		}
+	}
+
+Vector2 GetDelta() const override {
+	return { rect.x - prevX, 0.0f };
+}
 };
 
 struct MovePlatformYXY {//縦に動いた後に横に動き盾に動く床
