@@ -73,7 +73,7 @@ static bool IsGimmickDrawnInline(const Stage& stage, const Rectangle& rect) {
 	// 上昇床
 	for (int i = 0; i < stage.upRisingPlatforms.Size(); i++) if (IsSameRect(stage.upRisingPlatforms.GetInitial(i).rect, rect)) return true;
 	// 往復上昇床
-	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) if (IsSameRect(stage.upDouwnPlatforms.GetInitial(i).rect, rect)) return true;
+	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) if (IsSameRect(stage.upDouwnPlatforms.GetInitial(i).GetBounds(), rect)) return true;
 	// 乗ると上昇する床
 	for (int i = 0; i < stage.moveUpPlatformCount; i++) if (IsSameRect(stage.moveUpplatformsInit[i].rect, rect)) return true;
 	// 移動低下床
@@ -363,14 +363,13 @@ void StageDraw(
 		}
 	}
 	//往復上昇床
-	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
+	for (std::size_t i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
 		const auto& ud = stage.upDouwnPlatforms.Get(i);
-		if (!TryDrawMovingGimmickSprite(stage, stage.upDouwnPlatforms.GetInitial(i).rect, ud.rect)) {
-			DrawRectangleRec(ud.rect, PURPLE);
-			DrawRectangleLinesEx(ud.rect, 2, GREEN);
+		if (!TryDrawMovingGimmickSprite(stage, stage.upDouwnPlatforms.GetInitial(i).GetBounds(), ud.GetBounds())) {
+			DrawRectangleRec(ud.GetBounds(), PURPLE);
+			DrawRectangleLinesEx(ud.GetBounds(), 2, GREEN);
 		}
 	}
-
 	//円軌道床
 	for (int i = 0; i < stage.circlePlatformCount; i++) {
 		const auto& cp = stage.circlePlatforms[i];

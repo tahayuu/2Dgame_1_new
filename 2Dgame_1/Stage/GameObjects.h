@@ -262,6 +262,7 @@ struct MovePlatformX :public IMovingPlatform{
 		return rect;
 	}
 	void UpdateMotion(float dt)override {
+		prevX = rect.x;
 		if (ismoved) {
 			rect.x += moveSpeed * dt;
 
@@ -404,18 +405,52 @@ struct FallingPlatform :public IMovingPlatform{
 };
 
 //往復上昇床
-struct UpDownPlatform {
-	Rectangle rect;
-	bool isrising;
-	float riseHeight; // 上昇高さ
-	float riseSpeed;  // 上昇速度
-    float fallSpeed;  // 下降速度
-	float upperY;     // 上昇限界Y座標
-	float lowerY;     // 下降限界Y座標
-	float timer;       // 経過時間
-	float stopTimer;      // 停止時間
-	bool goingUp; // 上昇中か
-	bool onUpDownPlatform; // 上昇下降中か
+struct UpDownPlatform :public IMovingPlatform{
+	Rectangle rect{};
+	bool isrising = false;
+	float riseHeight = 0.0f; // 上昇高さ
+	float riseSpeed = 0.0f;  // 上昇速度
+    float fallSpeed = 0.0f;  // 下降速度
+	float upperY = 0.0f;     // 上昇限界Y座標
+	float lowerY = 0.0f;     // 下降限界Y座標
+	float timer = 0.0f;       // 経過時間
+	float stopTimer = 0.0f;      // 停止時間
+	bool goingUp = false; // 上昇中か
+	bool onUpDownPlatform = false; // 上昇下降中か
+
+	Vector2 delta{};
+
+	Rectangle GetBounds() const override {
+		return rect;
+	}
+	void UpdateMotion(float dt)override {
+		Vector2 prevPos = { rect.x,rect.y };
+		if (isrising) {
+			if (goingUp) {
+				rect.y -= riseSpeed * dt;
+				if (rect.y < upperY) {
+					rect.y = upperY;
+					timer += dt;
+					if (timer > stopTimer) {
+						goingUp = false;
+						timer = 0.0f;
+					}
+				}
+			}
+			else {
+				rect.y += fallSpeed * dt;
+				if (rect.y > lowerY) {
+					rect.y = lowerY;
+					timer += dt;
+					if (timer > stopTimer) {
+						timer = 0.0f;
+						goingUp = true;
+					}
+				}
+			}
+		}
+		delta = { rect.x - prevPos.x,rect.y - prevPos.y };
+	}
 };
 
 //円軌道床
