@@ -94,10 +94,10 @@ static bool IsGimmickDrawnInline(const Stage& stage, const Rectangle& rect) {
 	for (int i = 0; i < stage.craneCount; i++) if (IsSameRect(stage.cranesInit[i].bodyRect, rect)) return true;
 	
 	// 円軌道床（centerベースで判定）
-	for (int i = 0; i < stage.circlePlatformCount; i++) {
+	for (std::size_t i = 0; i < stage.circlePlatforms.Size(); i++) {
 		float cx = rect.x + rect.width / 2.0f, cy = rect.y + rect.height / 2.0f;
-		if (IsAlmostEqual(cx, stage.circleplatformsInit[i].center.x) &&
-			IsAlmostEqual(cy, stage.circleplatformsInit[i].center.y)) return true;
+		if (IsAlmostEqual(cx, stage.circlePlatforms.GetInitial(i).center.x) &&
+			IsAlmostEqual(cy, stage.circlePlatforms.GetInitial(i).center.y)) return true;
 	}
 	return false;
 }
@@ -371,9 +371,9 @@ void StageDraw(
 		}
 	}
 	//円軌道床
-	for (int i = 0; i < stage.circlePlatformCount; i++) {
-		const auto& cp = stage.circlePlatforms[i];
-		const auto& cpInit = stage.circleplatformsInit[i];
+	for (std::size_t i = 0; i < stage.circlePlatforms.Size(); i++) {
+		const auto& cp = stage.circlePlatforms.Get(i);
+		const auto& cpInit = stage.circlePlatforms.GetInitial(i);
 		//centerを基準にした疑似initRectでスプライトを検索
 		Rectangle pseudoInit = {
 			cpInit.center.x - cpInit.armLength,
