@@ -708,8 +708,8 @@ static void MoveWithUpDownPlatform(const Stage& stage, Rectangle& player, Vector
 }
 //プレイヤーが円軌道床に乗っているときの処理プレイヤーも一緒に動かす
 static void MoveWithCirclePlatform(const Stage& stage, Rectangle& player, Vector2& velocity, float dt) {
-	for (int i = 0; i < stage.circlePlatformCount; i++) {
-		const auto& cp = stage.circlePlatforms[i];
+	for (std::size_t i = 0; i < stage.circlePlatforms.Size(); i++) {
+		const auto& cp = stage.circlePlatforms.Get(i);
 		bool overlapX = CheckOverlapX(player, cp.GetBounds());
 		if (cp.onPlayer && overlapX) {
 			Vector2 delta = cp.GetDelta();
@@ -823,8 +823,8 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 		}
 	}
 	//円軌道床
-	for (int i = 0; i < stage.circlePlatformCount; i++){
-		ResolveSolidX(stage.circlePlatforms[i].GetBounds(),player,velocity, prevPlayer);
+	for (std::size_t i = 0; i < stage.circlePlatforms.Size(); i++) {
+		ResolveSolidX(stage.circlePlatforms.Get(i).GetBounds(),player,velocity, prevPlayer);
 	} 
 
 	//持ち運びジャンプ台
@@ -1392,9 +1392,9 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 	}
 
 	//円軌道床
-	for (int i = 0; i < stage.circlePlatformCount; i++) {
-		bool landed = ResolveSolidYPlayer(stage.circlePlatforms[i].GetBounds(), player, velocity, prev, stage.gravityReversed);
-		auto& cp = stage.circlePlatforms[i];
+	for (std::size_t i = 0; i < stage.circlePlatforms.Size(); i++) {
+		bool landed = ResolveSolidYPlayer(stage.circlePlatforms.Get(i).GetBounds(), player, velocity, prev, stage.gravityReversed);
+		auto& cp = stage.circlePlatforms.Get(i);
 		if (landed) {
 		 onGround = true;
 		 cp.onPlayer = true;
