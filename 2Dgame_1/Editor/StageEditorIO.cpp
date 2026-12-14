@@ -236,7 +236,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 // p0=moveSpeed, p1=moveDistance, p2=delay
                 m.rect = o.rect; m.moveSpeed = o.params[0]; m.moveDistance = o.params[1];
                 m.timer = 0; m.delay = o.params[2]; m.triggerd = false; m.ismoved = false; m.onplayer = false;
-                m.initialX = o.rect.x;  	m.prevX = o.rect.x;// 初期X座標を記録
+                m.initialX = o.rect.x;  // 初期X座標を記録
                 stage.moveplatformsXInit[i] = m;
             }break;
         case EditorObjectType::MOVEPLATFORMYXY:
@@ -350,10 +350,18 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
         case EditorObjectType::UP_DOWN_PLATFORM:
         {
             UpDownPlatform u{};
-            u.rect = o.rect; u.isrising = false;
-            u.riseHeight = o.params[0]; u.riseSpeed = o.params[1];
-            u.fallSpeed = o.params[2]; u.upperY = u.rect.y - u.riseHeight; u.lowerY = u.rect.y;
-            u.timer = 0; u.stopTimer = o.params[3]; u.goingUp = true; u.onUpDownPlatform = false;
+            u.rect = o.rect;
+            u.isrising = false;
+            u.riseHeight = o.params[0];
+            u.riseSpeed = o.params[1];
+            u.fallSpeed = o.params[2];
+            u.upperY = u.rect.y - u.riseHeight;
+            u.lowerY = u.rect.y;
+            u.timer = 0;
+            u.stopTimer = o.params[3];
+            u.goingUp = true;
+            u.onUpDownPlatform = false;
+
             if (stage.upDouwnPlatforms.Add(u)) ++c[t];
         } break;
         case EditorObjectType::SWITCH_PLATFORM:

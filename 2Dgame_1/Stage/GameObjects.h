@@ -7,6 +7,7 @@
 #include "IBreakable.h"
 #include "AudioManager.h"
 #include "IMovingPlatform.h"
+#include "cmath"
 // ================================================================
 // GameObjects.h の役割
 // ---------------------------------------------------------------
@@ -451,16 +452,19 @@ struct UpDownPlatform :public IMovingPlatform{
 		}
 		delta = { rect.x - prevPos.x,rect.y - prevPos.y };
 	}
+	Vector2 GetDelta() const override {
+		return delta;
+	}
 };
 
 //円軌道床
-struct CirclePlatform {
+struct CirclePlatform :public IMovingPlatform{
 	Vector2 vel = { 0.0f,0.0f };//速度
-	Vector2 center; // 回転中心
-	float radius;
-	float angle;
-	float angleSpeed;
-	float armLength;
+	Vector2 center{}; // 回転中心
+	float radius = 0.0f;
+	float angle = 0.0f;
+	float angleSpeed = 0.0f;
+	float armLength = 0.0f;
 	bool onPlayer = false;
 	Vector2 prevPos = { 0.0f,0.0f };//前のフレームの位置
 	Vector2 getRectposition() const {
@@ -475,6 +479,25 @@ struct CirclePlatform {
 		return Rectangle{
 			pos.x - radius, pos.y - radius, radius * 4, radius * 4
 		};
+	}
+	Rectangle GetBounds() const override {
+		return GetRect();
+	}
+	void UpdateMotion(float dt) override {
+		prevPos  = getRectposition();
+		angle += angleSpeed * dt;
+		if (angle > 2.0 * PI) {
+			angle -= 2.0f * PI;
+		}
+		else if (angle < 0.0f) {
+			angle += 2.0f * PI;
+		}
+		Vector2 newPos = getRectposition();
+		vel = { newPos.x - prevPos.x,newPos.y - prevPos.y };
+	}
+
+	Vector2 GetDelta() const override {
+		return vel;
 	}
 };
 
