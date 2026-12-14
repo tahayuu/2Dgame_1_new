@@ -692,13 +692,14 @@ static void MoveWithPlayerYXY(const Stage& stage, Rectangle& player, Vector2& ve
 }
 //プレイヤーが往復上昇床に乗っているときの処理プレイヤーも一緒に動かす
 static void MoveWithUpDownPlatform(const Stage& stage, Rectangle& player, Vector2& velocity, float dt) {
-	for (int i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
+	for (std::size_t i = 0; i < stage.upDouwnPlatforms.Size(); i++) {
 		const auto& ud = stage.upDouwnPlatforms.Get(i);
+
 		if (ud.onUpDownPlatform && ud.isrising) {
-			if (ud.goingUp && ud.rect.y > ud.upperY) {
+			if (ud.goingUp && ud.GetBounds().y > ud.upperY) {
 				player.y -= ud.riseSpeed * dt;
 			}
-			else if (!ud.goingUp && ud.rect.y < ud.lowerY) {
+			else if (!ud.goingUp && ud.GetBounds().y < ud.lowerY) {
 				player.y += ud.fallSpeed * dt;
 				velocity.y = 0;
 			}
@@ -709,10 +710,11 @@ static void MoveWithUpDownPlatform(const Stage& stage, Rectangle& player, Vector
 static void MoveWithCirclePlatform(const Stage& stage, Rectangle& player, Vector2& velocity, float dt) {
 	for (int i = 0; i < stage.circlePlatformCount; i++) {
 		const auto& cp = stage.circlePlatforms[i];
-		bool overlapX = CheckOverlapX(player, cp.GetRect());
+		bool overlapX = CheckOverlapX(player, cp.GetBounds());
 		if (cp.onPlayer && overlapX) {
-			player.x += cp.vel.x;
-			player.y += cp.vel.y;
+			Vector2 delta = cp.GetDelta();
+			player.x += delta.x;
+			player.y += delta.y;
 		}
 	}
 }
@@ -822,7 +824,7 @@ void StageResolveX(Stage& stage, Rectangle& player, Vector2& velocity, float dt,
 	}
 	//円軌道床
 	for (int i = 0; i < stage.circlePlatformCount; i++){
-		ResolveSolidX(stage.circlePlatforms[i].GetRect(),player,velocity, prevPlayer);
+		ResolveSolidX(stage.circlePlatforms[i].GetBounds(),player,velocity, prevPlayer);
 	} 
 
 	//持ち運びジャンプ台
@@ -1391,7 +1393,7 @@ bool StageResolveY(Stage& stage, const Rectangle& prevPlayer, Rectangle& player,
 
 	//円軌道床
 	for (int i = 0; i < stage.circlePlatformCount; i++) {
-		bool landed = ResolveSolidYPlayer(stage.circlePlatforms[i].GetRect(), player, velocity, prev, stage.gravityReversed);
+		bool landed = ResolveSolidYPlayer(stage.circlePlatforms[i].GetBounds(), player, velocity, prev, stage.gravityReversed);
 		auto& cp = stage.circlePlatforms[i];
 		if (landed) {
 		 onGround = true;

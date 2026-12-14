@@ -374,19 +374,20 @@ void StageDraw(
 	for (int i = 0; i < stage.circlePlatformCount; i++) {
 		const auto& cp = stage.circlePlatforms[i];
 		const auto& cpInit = stage.circleplatformsInit[i];
-		// centerを基準にした疑似initRectでスプライトを検索
-		Rectangle pseudoInit = { cpInit.center.x - cpInit.armLength, cpInit.center.y - cpInit.armLength,
-			cpInit.armLength * 2.0f, cpInit.armLength * 2.0f };
-		if (!TryDrawMovingGimmickSprite(stage, pseudoInit, cp.GetRect())) {
-
+		//centerを基準にした疑似initRectでスプライトを検索
+		Rectangle pseudoInit = {
+			cpInit.center.x - cpInit.armLength,
+			cpInit.center.y - cpInit.armLength,
+			cpInit.armLength * 2.0f,
+			cpInit.armLength * 2.0f
+		};
+		if (!TryDrawMovingGimmickSprite(stage, pseudoInit, cp.GetBounds())) {
 			if (stage.theme.circleTex.id != 0) {
-				// ★ 円軌道床専用のテクスチャを反映
 				Rectangle src = { 0, 0, (float)stage.theme.circleTex.width, (float)stage.theme.circleTex.height };
-				DrawTexturePro(stage.theme.circleTex, src, cp.GetRect(), { 0, 0 }, 0, WHITE);
+				DrawTexturePro(stage.theme.circleTex, src, cp.GetBounds(), { 0, 0 }, 0, WHITE);
 			}
 			else {
-				// テクスチャ未ロード時のフォールバック
-				DrawRectangleRec(cp.GetRect(), DARKGRAY);
+				DrawRectangleRec(cp.GetBounds(), DARKGRAY);
 			}
 		}
 	}
