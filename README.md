@@ -20,11 +20,14 @@
 
 ## 紹介映像・プレイ画面
 
+
 <img src="docs/media/title.jpg" alt="イージーなんていわせないのタイトル画面" width="720">
 
 
 
-**[ゲーム紹介映像（2分36秒・MP4）](docs/media/introduction_9.5MB.mp4)**｜ [プレイ映像（約12秒・MP4）](docs/media/gameplay.mp4)
+### ゲーム紹介映像（2分36秒）
+
+https://github.com/user-attachments/assets/2646fb26-6924-4371-941f-016991a06e4c
 
 ### ゲームプレイ
 
