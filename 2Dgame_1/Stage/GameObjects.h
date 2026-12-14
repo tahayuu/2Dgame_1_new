@@ -623,7 +623,7 @@ struct RotatingBall:public IHazard {
 			center.y + armLength * sinf(angle),
 		};
 	}
-	bool HitPlayer(const Rectangle& player)const {
+	bool HitPlayer(const Rectangle& player)const override{
 		return CheckCollisionCircleRec(GetBallPosition(), radius, player);
 	}
 	void UpdateMotion(float dt)  {
@@ -666,13 +666,13 @@ struct MoveRotatingBall {
 };
 
 //床を転がる鉄球
-struct RollingBall {
-	Vector2 center;
-	float radius;
-	float angle;//現在の角度
-	float angularSpeed;//角速度
+struct RollingBall :public IHazard{
+	Vector2 center{0.0f,0.0f};
+	float radius = 0.0f;
+	float angle = 0.0f;//現在の角度
+	float angularSpeed = 0.0f;//角速度
 
-	Vector2 vel;
+	Vector2 vel{0.0f,0.0f};
 	float gravity = 1600.0f;
 	bool onGround = false;
 	float rollSpeed;//転がる速度
@@ -683,6 +683,10 @@ struct RollingBall {
 	bool waitForCursorClick = false;
 	bool activated = true;
 
+	RollingBall(Vector2 center,float radius,float angle,float anguarSpeed,Vector2 vel,float gravity,bool onGround,float rollSpeed,float rollDerection)
+		:center(center),radius(radius), angle(angle), angularSpeed(), vel(vel), gravity(gravity), onGround(onGround),
+		rollSpeed(rollSpeed),rollDerection(rollDerection){}
+	RollingBall() = default;
 	// 当たり判定用
 	Rectangle GetRect() const {
 		return {
@@ -691,6 +695,30 @@ struct RollingBall {
 			radius * 2,
 			radius * 2
 		};
+	}
+
+	bool HitPlayer(const Rectangle& player)const override{
+		return CheckCollisionCircleRec(center, radius, player);
+	}
+
+	void UpdateMotion(float dt) {
+		if (waitForCursorClick && !activated) {
+			return;
+		}
+
+		if (!onGround) {
+			vel.y += gravity * dt;//新しい速度 = 現在の速度 + 重力 × 時間
+			center.y += vel.y * dt;//新しい位置 = 現在の位置 + 速度 × 時間
+		}
+		if (onGround) {
+			center.x += rollSpeed * rollDerection * dt;//転がる処理
+			//移動距離 = 速度 × 方向 × 時間
+			float deltaAngle = (rollSpeed * rollDerection * dt) / radius;
+			angle += deltaAngle;
+
+			if (angle > 2.0f * PI) angle -= 2.0f * PI;
+			if (angle < 0.0f) angle += 2.0f * PI;
+		}
 	}
 };
 
