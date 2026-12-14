@@ -675,16 +675,16 @@ struct RollingBall :public IHazard{
 	Vector2 vel{0.0f,0.0f};
 	float gravity = 1600.0f;
 	bool onGround = false;
-	float rollSpeed;//転がる速度
-	float rollDerection; // 1.0f: 右回り, -1.0f: 左回り
+	float rollSpeed = 0.0f;//転がる速度
+	float rollDerection =0.0f; // 1.0f: 右回り, -1.0f: 左回り
 
 
 	//カーソルボタントリガー待機
 	bool waitForCursorClick = false;
 	bool activated = true;
 
-	RollingBall(Vector2 center,float radius,float angle,float anguarSpeed,Vector2 vel,float gravity,bool onGround,float rollSpeed,float rollDerection)
-		:center(center),radius(radius), angle(angle), angularSpeed(), vel(vel), gravity(gravity), onGround(onGround),
+	RollingBall(Vector2 center,float radius,float angle,float angularSpeed,Vector2 vel,float gravity,bool onGround,float rollSpeed,float rollDerection)
+		:center(center),radius(radius), angle(angle), angularSpeed(angularSpeed), vel(vel), gravity(gravity), onGround(onGround),
 		rollSpeed(rollSpeed),rollDerection(rollDerection){}
 	RollingBall() = default;
 	// 当たり判定用

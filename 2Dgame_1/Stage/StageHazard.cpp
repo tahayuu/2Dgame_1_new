@@ -61,7 +61,6 @@ static bool CheckOverlapY(const Rectangle& player, const Rectangle& hazard) {
 }
 
 
-
 //とげの右側近傍にいるか判定
 static bool CheckOverlapNearRight(const Rectangle& player, const Rectangle& hazard) {
 	float playerLeft = player.x;
@@ -260,6 +259,20 @@ static bool IsStaticHazardDisabled(
 	);
 }
 
+template<typename T, std::size_t N>
+static bool HitHazardGroup(const GimmickGroup<T, N>& group, const Rectangle& player)
+{
+	for (std::size_t i = 0; i < group.Size();i++) {
+		const IHazard& hazard = group.Get(i);
+
+		if (hazard.HitPlayer(player)) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 // 目的: ステージ内の全危険オブジェクト接触を一括判定する。
 // 入力: stage と player矩形。
 // 出力: どれか1つでも接触していれば true。
@@ -303,12 +316,9 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 		}
 	}
 
-	//追尾するとげをみる
-	for (std::size_t i = 0; i < stage.trackingHazards.Size(); i++) {
-		const auto& th = stage.trackingHazards.Get(i);
-		if (th.HitPlayer(player)) {
-			return true;
-		}
+	// 追尾するトゲ
+	if (HitHazardGroup(stage.trackingHazards, player)) {
+		return true;
 	}
 
 	//落下文字をみる
@@ -320,19 +330,9 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 		}
 	}
 
-	//回転する鉄球をみる
-	for (int i = 0; i < stage.rotatingBalls.Size(); i++) {
-		const auto& rb = stage.rotatingBalls.Get(i);
-		Vector2 ballpos = rb.GetBallPosition();
-		Vector2 playerCenter = { player.x + player.width / 2,
-			player.y + player.height / 2 };
-		float dx = ballpos.x - playerCenter.x;
-		float dy = ballpos.y - playerCenter.y;
-		Rectangle playerRect = { player.x,player.y,player.width,player.height };
-		float distance = sqrtf(dx * dx + dy * dy);
-
-		if (CheckCollisionCircleRec(ballpos, rb.radius, playerRect))
-			return true;
+	// 回転する鉄球
+	if (HitHazardGroup(stage.rotatingBalls, player)) {
+		return true;
 	}
 
 	//動く回転する鉄球をみる
@@ -344,12 +344,9 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 			return true;
 	}
 
-	//転がる鉄球をみる
-	for (int i = 0; i < stage.rollingBalls.Size(); i++) {
-		const auto& rb = stage.rollingBalls.Get(i);
-
-		if (CheckCollisionCircleRec(rb.center, rb.radius, player))
-			return true;
+	// 転がる鉄球
+	if (HitHazardGroup(stage.rollingBalls, player)) {
+		return true;
 	}
 
 	return false;
