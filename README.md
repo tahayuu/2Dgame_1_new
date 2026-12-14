@@ -18,6 +18,30 @@
 
 **[ゲームをダウンロード（v1.7）](https://github.com/tahayuu/2Dgame_1_new/releases/download/v1.7/EasyNanteIwasenai_1.7.zip)** ｜ [リリース一覧](https://github.com/tahayuu/2Dgame_1_new/releases) ｜ [開発履歴](https://github.com/tahayuu/2Dgame_1_new/commits/main/) ｜ [技術メモ](2Dgame_1/Docs/memo.txt)
 
+## 紹介映像・プレイ画面
+
+<img src="docs/media/title.jpg" alt="イージーなんていわせないのタイトル画面" width="720">
+
+**[ゲーム紹介映像（2分36秒・MP4）](docs/media/introduction.mp4)** ｜ [プレイ映像（約12秒・MP4）](docs/media/gameplay.mp4)
+
+### ゲームプレイ
+
+通常の足場に見える場所にも罠が仕掛けられており、失敗を通して攻略方法を考えていくゲームです。
+
+<img src="docs/media/gameplay.gif" alt="森林ステージのアクションと死亡演出" width="720">
+
+### ステージエディタ
+
+ゲーム内でギミックを配置し、編集した内容をすぐにプレイして確認できます。
+
+<img src="docs/media/editor.gif" alt="ステージ編集からテストプレイへの切り替え" width="720">
+
+### おじさんの演出
+
+プレイ中のイベントや死亡時のリアクションを通して、失敗も楽しめるようにしています。
+
+<img src="docs/media/gameplay-event.jpg" alt="工場ステージでのおじさんの演出" width="720">
+
 ## ゲームの特徴
 
 - トゲや移動床、鉄球、重力反転などを使ったアクション
