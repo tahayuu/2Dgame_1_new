@@ -519,23 +519,8 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 
 	//円軌道床
 	for (int i = 0; i < stage.circlePlatformCount; i++) {
-		auto& cp = stage.circlePlatforms[i];
-		cp.prevPos = cp.getRectposition();
-		cp.angle += cp.angleSpeed * dt;
-		if (cp.angle > 2.0 * PI) {
-			cp.angle -= 2.0f * PI;
-		}
-		else if (cp.angle < 0.0f) {
-			cp.angle += 2.0f * PI;
-		}
-		Vector2 newPos = cp.getRectposition();
-		cp.vel = { newPos.x - cp.prevPos.x,newPos.y - cp.prevPos.y };//１フレームの移動量
+		stage.circlePlatforms[i].UpdateMotion(dt);
 	}
-	/*
-	A["① prevPos = 現在位置を保存"] --> B["② angle を更新（回転）"]
-	B --> C["③ newPos = 新しい位置を取得"]
-	C --> D["④ vel = newPos - prevPos<br/>（移動量を計算）"]
-	D --> E["MoveWithCirclePlatform で<br/>プレイヤーを vel 分動かす"]*/
 
 	//回転する鉄球
 	for (int i = 0; i < stage.rotatingBalls.Size(); i++) {
