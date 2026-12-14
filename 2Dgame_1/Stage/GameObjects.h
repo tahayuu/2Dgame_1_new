@@ -7,6 +7,7 @@
 #include "IBreakable.h"
 #include "AudioManager.h"
 #include "IMovingPlatform.h"
+#include "IHazard.h"
 #include <cmath>
 // ================================================================
 // GameObjects.h の役割
@@ -300,13 +301,52 @@ struct MovePlatformYXY {//縦に動いた後に横に動き盾に動く床
 };
 
 //動くとげ
-struct MoveHazard {
+struct MoveHazard : public IHazard {
 	Rectangle rect;
 	bool ismoved;
 	bool triggerd;
 	float raiseHeight;//どれだけあがるか
 	float startY;     //初期Y（引っ込んでる値）
 	float moveSpeed;
+
+	MoveHazard() = default;
+	MoveHazard(Rectangle rect, bool ismoved, bool triggerd, float raiseHeight,
+		float startY, float moveSpeed)
+		: rect(rect), ismoved(ismoved), triggerd(triggerd), raiseHeight(raiseHeight),
+		  startY(startY), moveSpeed(moveSpeed) {}
+
+	bool HitPlayer(const Rectangle& player) const override {
+		return CheckCollisionRecs(player, rect);
+	}
+
+	void UpdateMotion(const Rectangle& player, float dt) {
+		//プレイヤーが動くとげに来たら起動
+		if (!this->triggerd && ShouldTrigger(player)) {
+			this->triggerd = true;
+		}
+
+		if (this->triggerd) {
+			float targetY = this->startY - this->raiseHeight;
+			this->rect.y -= this->moveSpeed * dt;
+
+			if (this->rect.y < targetY) {
+				this->rect.y = targetY;
+				this->triggerd = false;
+			}
+		}
+	}
+
+private:
+	bool ShouldTrigger(const Rectangle& player) const {
+		const bool overlapX = (player.x + player.width > rect.x) &&
+			(player.x < rect.x + rect.width);
+		if (!overlapX) return false;
+		const float playerBottom = player.y + player.height;
+		const float tolerance = 60.0f;
+		const bool nearTop = (playerBottom >= rect.y - tolerance && playerBottom <= rect.y + tolerance);
+		const bool fromAbove = (player.y < rect.y);
+		return nearTop && fromAbove;
+	}
 };
 //動くとげY拡張
 struct MoveHazardExtentionY {
@@ -346,7 +386,7 @@ struct MoveHazardRightX {
 };
 
 //追尾するとげ
-struct TrackingHazard {
+struct TrackingHazard : public IHazard {
 	Rectangle rect;
 	Vector2 startPos;
 	float speed;
@@ -355,6 +395,66 @@ struct TrackingHazard {
 	bool isTracking;//追尾中か
 	bool returnToStart;//元の位置に戻るか
 
+
+	bool HitPlayer(const Rectangle& player) const override {
+		return CheckCollisionRecs(player, rect);
+	}
+
+	void UpdateMotion(const Rectangle& player, float dt) {
+		Vector2 playerCenter = { player.x + player.width / 2,
+								player.y + player.height / 2 };
+		Vector2 thCenter = { this->rect.x + this->rect.width / 2,
+							this->rect.y + this->rect.height / 2 };
+		//===========プレイヤーと追尾とげの中心間ベクトル===========
+		float dx = playerCenter.x - thCenter.x;
+		float dy = playerCenter.y - thCenter.y;
+
+		float distance = sqrtf((playerCenter.x - thCenter.x) * (playerCenter.x - thCenter.x) +
+			(playerCenter.y - thCenter.y) * (playerCenter.y - thCenter.y));
+
+
+		//===========とげとスタート位置間ベクトル===========
+		float dxStart = this->startPos.x - thCenter.x;
+		float dyStart = this->startPos.y - thCenter.y;
+		float distanceStart = sqrtf((this->startPos.x - thCenter.x) * (this->startPos.x - thCenter.x) +
+			(this->startPos.y - thCenter.y) * (this->startPos.y - thCenter.y));
+
+
+		//=====追尾中============
+		if (distance <= this->trackingRange) {
+			this->isTracking = true;
+			this->returnToStart = false;
+			if (distance >= 1.0f) {
+				float dirX = dx / distance;//単位ベクトル化
+				float dirY = dy / distance;
+				float moveX = dirX * this->speed * dt;
+				float moveY = dirY * this->speed * dt;
+				this->rect.x += moveX;
+				this->rect.y += moveY;
+			}
+		}//=====追尾範囲外==========
+		else if (distance > this->trackingRange) {
+			this->isTracking = false;
+			this->returnToStart = true;
+
+			if (distanceStart >= 1.0f) {
+				float  dirStartX = dxStart / distanceStart;
+				float  disSartY = dyStart / distanceStart;
+				float moveStartX = dirStartX * this->speed * 0.5f * dt;
+				float moveStartY = disSartY * this->speed * 0.5f * dt;
+				this->rect.x += moveStartX;
+				this->rect.y += moveStartY;
+			}
+
+		}
+		else {
+			//元の位置に戻る
+			this->rect.x = this->startPos.x;
+			this->rect.y = this->startPos.y;
+			this->returnToStart = false;
+		}
+
+	}
 };
 
 //スパイク型トランポリン
@@ -515,7 +615,7 @@ struct UpRisingPlatform {
 };
 
 //回転する鉄球
-struct RotatingBall {
+struct RotatingBall : public IHazard {
 	Vector2 center;   // 回転中心
 	float radius;     // 回転半径
 	float angle;      // 現在の角度（ラジアン）
@@ -526,6 +626,17 @@ struct RotatingBall {
 			center.x + armLength * cosf(angle),
 			center.y + armLength * sinf(angle),
 		};
+	}
+
+	bool HitPlayer(const Rectangle& player) const override {
+		return CheckCollisionCircleRec(GetBallPosition(), radius, player);
+	}
+
+	void UpdateMotion(float dt) {
+		this->angle += this->angularSpeed * dt;
+		// 0〜2πの範囲に収める（角度の正規化）
+		if (this->angle > 2.0f * PI)this->angle -= 2.0f * PI;
+		if (this->angle < 0.0f)this->angle += 2.0f * PI;
 	}
 };
 
@@ -560,7 +671,7 @@ struct MoveRotatingBall {
 };
 
 //床を転がる鉄球
-struct RollingBall {
+struct RollingBall : public IHazard {
 	Vector2 center;
 	float radius;
 	float angle;//現在の角度
@@ -585,6 +696,31 @@ struct RollingBall {
 			radius * 2,
 			radius * 2
 		};
+	}
+
+	bool HitPlayer(const Rectangle& player) const override {
+		return CheckCollisionCircleRec(center, radius, player);
+	}
+
+	void UpdateMotion(float dt) {
+		//waitForCursorClickがtrueのローリングボールは、activatedがtrueになるまでは動かない
+		if (this->waitForCursorClick && !this->activated) {
+			return;
+		}
+
+		if (!this->onGround) {
+			this->vel.y += this->gravity * dt;//新しい速度 = 現在の速度 + 重力 × 時間
+			this->center.y += this->vel.y * dt;//新しい位置 = 現在の位置 + 速度 × 時間
+		}
+		if (this->onGround) {
+			this->center.x += this->rollSpeed * this->rollDerection * dt;//転がる処理
+			//移動距離 = 速度 × 方向 × 時間
+			float deltaAngle = (this->rollSpeed * this->rollDerection * dt) / this->radius;
+			this->angle += deltaAngle;
+
+			if (this->angle > 2.0f * PI) this->angle -= 2.0f * PI;
+			if (this->angle < 0.0f) this->angle += 2.0f * PI;
+		}
 	}
 };
 

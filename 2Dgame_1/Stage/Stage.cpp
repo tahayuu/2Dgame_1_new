@@ -525,11 +525,7 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 
 	//回転する鉄球
 	for (int i = 0; i < stage.rotatingBalls.Size(); i++) {
-		auto& rb = stage.rotatingBalls.Get(i);
-		rb.angle += rb.angularSpeed * dt;
-		// 0〜2πの範囲に収める（角度の正規化）
-		if (rb.angle > 2.0f * PI)rb.angle -= 2.0f * PI;
-		if (rb.angle < 0.0f)rb.angle += 2.0f * PI;
+		stage.rotatingBalls.Get(i).UpdateMotion(dt);
 	}
 
 	//アームを中心に回転しする鉄球
@@ -553,25 +549,7 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 
 	//床の上を転がる鉄球
 	for (int i = 0; i < stage.rollingBalls.Size(); i++) {
-		auto& rb = stage.rollingBalls.Get(i);
-		//waitForCursorClickがtrueのローリングボールは、activatedがtrueになるまでは動かない
-		if (rb.waitForCursorClick && !rb.activated) {
-			continue;
-		}
-
-		if (!rb.onGround) {
-			rb.vel.y += rb.gravity * dt;//新しい速度 = 現在の速度 + 重力 × 時間
-			rb.center.y += rb.vel.y * dt;//新しい位置 = 現在の位置 + 速度 × 時間
-		}
-		if (rb.onGround) {
-			rb.center.x += rb.rollSpeed * rb.rollDerection * dt;//転がる処理
-			//移動距離 = 速度 × 方向 × 時間
-			float deltaAngle = (rb.rollSpeed * rb.rollDerection * dt) / rb.radius;
-			rb.angle += deltaAngle;
-
-			if (rb.angle > 2.0f * PI) rb.angle -= 2.0f * PI;
-			if (rb.angle < 0.0f) rb.angle += 2.0f * PI;
-		}
+		stage.rollingBalls.Get(i).UpdateMotion(dt);
 	}
 
 	// 落下文字の更新

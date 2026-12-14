@@ -73,23 +73,6 @@ static bool CheckOverlapNearRight(const Rectangle& player, const Rectangle& haza
 	return nearRight;
 }
 
-//とげの上にプレイヤーが来たのか判定
-static bool CheckMoveHazard(const Rectangle& player, const Rectangle& hazard, const Stage& stage) {
-	bool overlapX = CheckOverlapX(player, hazard);
-
-	if (!overlapX)return false;
-
-	//上にいるを判定
-	float playerBottom = player.y + player.height;
-	float hazardtop = hazard.y;
-	const float tolerance = 60.0f;//許容値
-	bool nearTop = (playerBottom >= hazardtop - tolerance && playerBottom <= hazardtop + tolerance);
-
-	bool fromAbobe = (player.y < hazardtop);
-
-	return nearTop && fromAbobe;
-}
-
 //上にプレイヤーがきたのが判定（y軸延長）
 static bool CheckMoveHazardExtY(const Rectangle& player, const Rectangle& hazard) {
 	bool overlapX = CheckOverlapX(player, hazard);
@@ -133,22 +116,7 @@ static bool CheckPlayerNearX(const Rectangle& player, const Rectangle& obj, floa
 //とげが出てくる(triggerd中はせりあがる)
 static void UpMoveHazard(Stage& stage, const Rectangle& player, float dt) {
 	for (int i = 0; i < stage.moveHazards.Size(); i++) {
-		auto& mh = stage.moveHazards.Get(i);
-
-		//プレイヤーが動くとげに来たら起動
-		if (!mh.triggerd && CheckMoveHazard(player, mh.rect, stage)) {
-			mh.triggerd = true;
-		}
-
-		if (mh.triggerd) {
-			float targetY = mh.startY - mh.raiseHeight;
-			mh.rect.y -= mh.moveSpeed * dt;
-
-			if (mh.rect.y < targetY) {
-				mh.rect.y = targetY;
-				mh.triggerd = false;
-			}
-		}
+		stage.moveHazards.Get(i).UpdateMotion(player, dt);
 	}
 }
 
@@ -234,60 +202,7 @@ static void MoveHazarardX(Stage& stage, const Rectangle& player, float dt) {
 //追尾するとげ
 static void TrackingHazardMove(Stage& stage, const Rectangle& player, float dt) {
 	for (std::size_t i = 0; i < stage.trackingHazards.Size(); i++) {
-		auto& th = stage.trackingHazards.Get(i);
-		Vector2 playerCenter = { player.x + player.width / 2,
-								player.y + player.height / 2 };
-		Vector2 thCenter = { th.rect.x + th.rect.width / 2,
-							th.rect.y + th.rect.height / 2 };
-		//===========プレイヤーと追尾とげの中心間ベクトル===========
-		float dx = playerCenter.x - thCenter.x;
-		float dy = playerCenter.y - thCenter.y;
-
-		float distance = sqrtf((playerCenter.x - thCenter.x) * (playerCenter.x - thCenter.x) +
-			(playerCenter.y - thCenter.y) * (playerCenter.y - thCenter.y));
-
-
-		//===========とげとスタート位置間ベクトル===========
-		float dxStart = th.startPos.x - thCenter.x;
-		float dyStart = th.startPos.y - thCenter.y;
-		float distanceStart = sqrtf((th.startPos.x - thCenter.x) * (th.startPos.x - thCenter.x) +
-			(th.startPos.y - thCenter.y) * (th.startPos.y - thCenter.y));
-
-
-		//=====追尾中============
-		if (distance <= th.trackingRange) {
-			th.isTracking = true;
-			th.returnToStart = false;
-			if (distance >= 1.0f) {
-				float dirX = dx / distance;//単位ベクトル化
-				float dirY = dy / distance;
-				float moveX = dirX * th.speed * dt;
-				float moveY = dirY * th.speed * dt;
-				th.rect.x += moveX;
-				th.rect.y += moveY;
-			}
-		}//=====追尾範囲外==========
-		else if (distance > th.trackingRange) {
-			th.isTracking = false;
-			th.returnToStart = true;
-
-			if (distanceStart >= 1.0f) {
-				float  dirStartX = dxStart / distanceStart;
-				float  disSartY = dyStart / distanceStart;
-				float moveStartX = dirStartX * th.speed * 0.5f * dt;
-				float moveStartY = disSartY * th.speed * 0.5f * dt;
-				th.rect.x += moveStartX;
-				th.rect.y += moveStartY;
-			}
-
-		}
-		else {
-			//元の位置に戻る
-			th.rect.x = th.startPos.x;
-			th.rect.y = th.startPos.y;
-			th.returnToStart = false;
-		}
-
+		stage.trackingHazards.Get(i).UpdateMotion(player, dt);
 	}
 }
 
@@ -344,6 +259,16 @@ static bool IsStaticHazardDisabled(
 	);
 }
 
+// IHazard の共通窓口。グループの実体・所有権は変更しない。
+template<typename T, std::size_t N>
+static bool HitHazardGroup(const GimmickGroup<T, N>& group, const Rectangle& player) {
+	for (std::size_t i = 0; i < group.Size(); i++) {
+		const IHazard& hazard = group.Get(i);
+		if (hazard.HitPlayer(player)) return true;
+	}
+	return false;
+}
+
 // 目的: ステージ内の全危険オブジェクト接触を一括判定する。
 // 入力: stage と player矩形。
 // 出力: どれか1つでも接触していれば true。
@@ -358,11 +283,8 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 	}
 
 	//動くとげをみる
-	for (int i = 0; i < stage.moveHazards.Size(); i++) {
-		const auto& mh = stage.moveHazards.Get(i);
-		if (CheckCollisionRecs(player, mh.rect)) {
-			return true;
-		}
+	if (HitHazardGroup(stage.moveHazards, player)) {
+		return true;
 	}
 
 	for (std::size_t i = 0; i < stage.deathBlocks.Size(); i++) {
@@ -388,11 +310,8 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 	}
 
 	//追尾するとげをみる
-	for (std::size_t i = 0; i < stage.trackingHazards.Size(); i++) {
-		const auto& th = stage.trackingHazards.Get(i);
-		if (CheckCollisionRecs(player, th.rect))
-			return true;
-
+	if (HitHazardGroup(stage.trackingHazards, player)) {
+		return true;
 	}
 
 	//落下文字をみる
@@ -405,18 +324,8 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 	}
 
 	//回転する鉄球をみる
-	for (int i = 0; i < stage.rotatingBalls.Size(); i++) {
-		const auto& rb = stage.rotatingBalls.Get(i);
-		Vector2 ballpos = rb.GetBallPosition();
-		Vector2 playerCenter = { player.x + player.width / 2,
-			player.y + player.height / 2 };
-		float dx = ballpos.x - playerCenter.x;
-		float dy = ballpos.y - playerCenter.y;
-		Rectangle playerRect = { player.x,player.y,player.width,player.height };
-		float distance = sqrtf(dx * dx + dy * dy);
-
-		if (CheckCollisionCircleRec(ballpos, rb.radius, playerRect))
-			return true;
+	if (HitHazardGroup(stage.rotatingBalls, player)) {
+		return true;
 	}
 
 	//動く回転する鉄球をみる
@@ -429,11 +338,8 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 	}
 
 	//転がる鉄球をみる
-	for (int i = 0; i < stage.rollingBalls.Size(); i++) {
-		const auto& rb = stage.rollingBalls.Get(i);
-
-		if (CheckCollisionCircleRec(rb.center, rb.radius, player))
-			return true;
+	if (HitHazardGroup(stage.rollingBalls, player)) {
+		return true;
 	}
 
 	return false;
