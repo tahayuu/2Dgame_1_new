@@ -726,7 +726,7 @@ static void MoveWithCirclePlatform(const Stage& stage, Rectangle& player, Vector
 static Rectangle ScaleRectCenter(const Rectangle& r, float scale) {
 	float sw = r.width * scale;
 	float sh = r.height * scale;
-	return {
+	return { 
 		r.x + (r.width - sw) / 2,
 		r.y + (r.height - sh) / 2,
 		sw, sh

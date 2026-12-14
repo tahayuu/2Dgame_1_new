@@ -7,6 +7,7 @@
 #include "IBreakable.h"
 #include "AudioManager.h"
 #include "IMovingPlatform.h"
+#include "IHazard.h"
 #include <cmath>
 // ================================================================
 // GameObjects.h の役割
@@ -300,14 +301,47 @@ struct MovePlatformYXY {//縦に動いた後に横に動き盾に動く床
 };
 
 //動くとげ
-struct MoveHazard {
-	Rectangle rect;
-	bool ismoved;
-	bool triggerd;
-	float raiseHeight;//どれだけあがるか
-	float startY;     //初期Y（引っ込んでる値）
-	float moveSpeed;
+struct MoveHazard :public IHazard{
+	Rectangle rect{};
+	bool ismoved = false;
+	bool triggerd = false;
+	float raiseHeight = 0.0f;//どれだけあがるか
+	float startY = 0.0f;     //初期Y（引っ込んでる値）
+	float moveSpeed = 0.0f;
+	MoveHazard() = default;
+	MoveHazard(Rectangle rect,bool ismoved,bool triggerd,float raiseHeight,float startY,float moveSpeed)
+		:rect(rect),ismoved(ismoved),triggerd(triggerd),raiseHeight(raiseHeight),startY(startY),moveSpeed(moveSpeed){}
+
+	bool HitPlayer(const Rectangle& player)const override {
+		return CheckCollisionRecs(player, rect);
+	}
+
+	bool ShouldTrigger(const Rectangle& player)const {
+		bool overlapX = (player.x + player.width > rect.x) && (player.x < rect.x + rect.width);
+		if (!overlapX)return false;
+		float playerBottom = player.y + player.height;
+		float hazardtop = rect.y;
+		const float tolerance = 60.0f;
+		bool nearTop(playerBottom >= hazardtop - tolerance && playerBottom <= hazardtop + tolerance);
+		bool fromAdobe = (player.y < hazardtop);
+		return nearTop && fromAdobe;
+	}
+
+	void UpdateMotion(const Rectangle& player, float dt) {
+		if (!triggerd && ShouldTrigger(player)) {
+			triggerd = true;
+		}
+		if (triggerd) {
+			float targetY = startY - raiseHeight;
+			rect.y -= moveSpeed * dt;
+				if (rect.y < targetY) {
+					rect.y = targetY;
+					triggerd = false;
+				}
+		}
+	}
 };
+
 //動くとげY拡張
 struct MoveHazardExtentionY {
 	Rectangle rect;
