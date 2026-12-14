@@ -73,23 +73,6 @@ static bool CheckOverlapNearRight(const Rectangle& player, const Rectangle& haza
 	return nearRight;
 }
 
-//とげの上にプレイヤーが来たのか判定
-static bool CheckMoveHazard(const Rectangle& player, const Rectangle& hazard, const Stage& stage) {
-	bool overlapX = CheckOverlapX(player, hazard);
-
-	if (!overlapX)return false;
-
-	//上にいるを判定
-	float playerBottom = player.y + player.height;
-	float hazardtop = hazard.y;
-	const float tolerance = 60.0f;//許容値
-	bool nearTop = (playerBottom >= hazardtop - tolerance && playerBottom <= hazardtop + tolerance);
-
-	bool fromAbobe = (player.y < hazardtop);
-
-	return nearTop && fromAbobe;
-}
-
 //上にプレイヤーがきたのが判定（y軸延長）
 static bool CheckMoveHazardExtY(const Rectangle& player, const Rectangle& hazard) {
 	bool overlapX = CheckOverlapX(player, hazard);
@@ -134,21 +117,7 @@ static bool CheckPlayerNearX(const Rectangle& player, const Rectangle& obj, floa
 static void UpMoveHazard(Stage& stage, const Rectangle& player, float dt) {
 	for (int i = 0; i < stage.moveHazards.Size(); i++) {
 		auto& mh = stage.moveHazards.Get(i);
-
-		//プレイヤーが動くとげに来たら起動
-		if (!mh.triggerd && CheckMoveHazard(player, mh.rect, stage)) {
-			mh.triggerd = true;
-		}
-
-		if (mh.triggerd) {
-			float targetY = mh.startY - mh.raiseHeight;
-			mh.rect.y -= mh.moveSpeed * dt;
-
-			if (mh.rect.y < targetY) {
-				mh.rect.y = targetY;
-				mh.triggerd = false;
-			}
-		}
+		mh.UpdateMotion(player, dt);
 	}
 }
 
@@ -360,7 +329,7 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 	//動くとげをみる
 	for (int i = 0; i < stage.moveHazards.Size(); i++) {
 		const auto& mh = stage.moveHazards.Get(i);
-		if (CheckCollisionRecs(player, mh.rect)) {
+		if (mh.HitPlayer(player)) {
 			return true;
 		}
 	}

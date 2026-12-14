@@ -203,6 +203,7 @@
     <ClCompile Include="Other\TitleTransition.cpp" />
     <ClInclude Include="IBreakable.h" />
     <ClInclude Include="IGimmickGroup.h" />
+    <ClInclude Include="IHazard.h" />
     <ClInclude Include="IMovingPlatform.h" />
     <ClInclude Include="Stage\GimmickGroup.h" />
     <ClInclude Include="Other\ScreenPunchEffect.h" />
