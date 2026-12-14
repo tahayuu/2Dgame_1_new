@@ -606,18 +606,33 @@ struct UpRisingPlatform {
 };
 
 //回転する鉄球
-struct RotatingBall {
-	Vector2 center;   // 回転中心
-	float radius;     // 回転半径
-	float angle;      // 現在の角度（ラジアン）
-	float angularSpeed; // 角速度（ラジアン/秒）
-	float armLength;   // アームの長さ
+struct RotatingBall:public IHazard {
+	Vector2 center{};   // 回転中心
+	float radius = 0.0f;     // 回転半径
+	float angle = 0.0f;      // 現在の角度（ラジアン）
+	float angularSpeed = 0.0f; // 角速度（ラジアン/秒）
+	float armLength = 0.0f;   // アームの長さ
+
+	RotatingBall() = default;
+	RotatingBall(Vector2 center,float radius,float angle,float angularSpeed,float armLength)
+		:center(center),radius(radius),angle(angle),angularSpeed(angularSpeed),armLength(armLength){}
+
 	Vector2 GetBallPosition() const {
 		return{
 			center.x + armLength * cosf(angle),
 			center.y + armLength * sinf(angle),
 		};
 	}
+	bool HitPlayer(const Rectangle& player)const {
+		return CheckCollisionCircleRec(GetBallPosition(), radius, player);
+	}
+	void UpdateMotion(float dt)  {
+		angle += angularSpeed * dt;
+		// 0〜2πの範囲に収める（角度の正規化）
+		if (angle > 2.0f * PI) angle -= 2.0f * PI;
+		if (angle < 0.0f) angle += 2.0f * PI;
+	}
+
 };
 
 //回転する鉄球
