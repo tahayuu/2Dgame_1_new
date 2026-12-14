@@ -18,14 +18,6 @@
 
 **[ゲームをダウンロード（v1.7）](https://github.com/tahayuu/2Dgame_1_new/releases/download/v1.7/EasyNanteIwasenai_1.7.zip)** ｜ [リリース一覧](https://github.com/tahayuu/2Dgame_1_new/releases) ｜ [開発履歴](https://github.com/tahayuu/2Dgame_1_new/commits/main/) ｜ [技術メモ](2Dgame_1/Docs/memo.txt)
 
-## スクリーンショット
-
-リポジトリに保存している開発中の画面です。
-
-<img src="2Dgame_1/screenshot000.png" alt="開発中のスクリーンショット1" width="720">
-
-<img src="2Dgame_1/screenshot001.png" alt="開発中のスクリーンショット2" width="720">
-
 ## ゲームの特徴
 
 - トゲや移動床、鉄球、重力反転などを使ったアクション
