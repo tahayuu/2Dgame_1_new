@@ -145,9 +145,7 @@ struct Stage {
 	SplitPlatform splitplatformsInit[MAX_SPLITPLATFORM];//初期化のために保存しとく
 
 	//円軌道床
-	CirclePlatform circlePlatforms[MAX_PLATFORMS];
-	CirclePlatform circleplatformsInit[MAX_PLATFORMS];
-	int circlePlatformCount;
+	GimmickGroup<CirclePlatform, MAX_PLATFORMS> circlePlatforms;
 
 	MovePlatformYXY movePlatformsYXY[MAX_MOVEPLATFORM];
 	MovePlatformYXY movePlatformsYXYInit[MAX_MOVEPLATFORM];

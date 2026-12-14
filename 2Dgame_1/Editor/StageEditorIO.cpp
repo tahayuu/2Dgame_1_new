@@ -224,21 +224,35 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 stage.splitplatformsInit[i] = s;
             }break;
         case EditorObjectType::CIRCLE_PLATFORM:
-            if (c[t] < MAX_PLATFORMS) {
-                int i = c[t]++; auto& cp = stage.circlePlatforms[i];
-                cp.center = { o.rect.x + o.rect.width / 2,o.rect.y + o.rect.height / 2 };
-                cp.radius = o.params[0]; cp.angle = 0; cp.angleSpeed = o.params[1]; cp.armLength = o.rect.width / 2;
-                stage.circleplatformsInit[i] = cp;
-            }break;
+        {
+			CirclePlatform cp{};
+			cp.center = { o.rect.x + o.rect.width / 2, o.rect.y + o.rect.height / 2 };
+			cp.radius = o.params[0];
+			cp.angle = 0.0f;
+			cp.angleSpeed = o.params[1];
+			cp.armLength = o.rect.width / 2;
+			cp.onPlayer = false;
+			cp.vel = {};
+			cp.prevPos = cp.getRectposition();
+
+			if (stage.circlePlatforms.Add(cp)) ++c[t];
+		} break;
         case EditorObjectType::MOVE_PLATFORM_X:
-            if (c[t] < MAX_MOVEPLATFORM) {
-                int i = c[t]++; auto& m = stage.movePlatformsX.Get(i);
-                // p0=moveSpeed, p1=moveDistance, p2=delay
-                m.rect = o.rect; m.moveSpeed = o.params[0]; m.moveDistance = o.params[1];
-                m.timer = 0; m.delay = o.params[2]; m.triggerd = false; m.ismoved = false; m.onplayer = false;
-                m.initialX = o.rect.x; m.prevX = o.rect.x;  // 初期X座標を記録
-                if (stage.movePlatformsX.Add(m)) ++c[t];
-            }break;
+        {
+			MovePlatformX m{};
+			m.rect = o.rect;
+			m.moveSpeed = o.params[0];
+			m.moveDistance = o.params[1];
+			m.timer = 0.0f;
+			m.delay = o.params[2];
+			m.triggerd = false;
+			m.ismoved = false;
+			m.onplayer = false;
+			m.initialX = o.rect.x;
+			m.prevX = o.rect.x;
+
+			if (stage.movePlatformsX.Add(m)) ++c[t];
+		} break;
         case EditorObjectType::MOVEPLATFORMYXY:
             if (c[t] < MAX_MOVEPLATFORM) {
                 int i = c[t]++; auto& m = stage.movePlatformsYXY[i];
@@ -725,7 +739,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
     stage.moveUpPlatformCount = c[12];
     stage.batteryHumanCount = c[14]; stage.cursorPlatformCount = c[15];
 
-    stage.splitPlatformCount = c[18]; stage.circlePlatformCount = c[19];
+    stage.splitPlatformCount = c[18];
     stage.switchPlatformCount = c[35];
     stage.exitDoorCount = c[37];
     stage.layerDoorCount = c[38];
@@ -962,11 +976,15 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         o.params[0] = s.splitPlatforms[i].maxGap; o.params[1] = s.splitPlatforms[i].splitSpeed;
         ed.objects.push_back(o);
     }
-    for (int i = 0; i < s.circlePlatformCount; i++) {
-        auto& cp = s.circlePlatforms[i]; float al = cp.armLength;
-        PlacedObject o = { EditorObjectType::CIRCLE_PLATFORM,{cp.center.x - al,cp.center.y - al,al * 2,al * 2} };
-        o.params[0] = cp.radius; o.params[1] = cp.angleSpeed; ed.objects.push_back(o);
-    }
+    for (std::size_t i = 0; i < s.circlePlatforms.Size(); i++) {
+		const auto& cp = s.circlePlatforms.Get(i);
+		float al = cp.armLength;
+
+		PlacedObject o = { EditorObjectType::CIRCLE_PLATFORM, { cp.center.x - al, cp.center.y - al, al * 2, al * 2 } };
+		o.params[0] = cp.radius;
+		o.params[1] = cp.angleSpeed;
+		ed.objects.push_back(o);
+	}
     for (int i = 0; i < s.movePlatformsX.Size(); i++) {
         PlacedObject o = { EditorObjectType::MOVE_PLATFORM_X,s.movePlatformsX.Get(i).rect };
         o.params[0] = s.movePlatformsX.Get(i).moveSpeed; o.params[1] = s.movePlatformsX.Get(i).moveDistance;
