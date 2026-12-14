@@ -380,15 +380,72 @@ struct MoveHazardRightX {
 };
 
 //追尾するとげ
-struct TrackingHazard {
-	Rectangle rect;
-	Vector2 startPos;
-	float speed;
-	float trackingRange;
-	float maxDistance;//最大追尾距離
-	bool isTracking;//追尾中か
-	bool returnToStart;//元の位置に戻るか
+struct TrackingHazard :public IHazard{
+	Rectangle rect{};
+	Vector2 startPos{};
+	float speed = 0.0f;
+	float trackingRange = 0.0f;
+	float maxDistance = 0.0f;//最大追尾距離
+	bool isTracking = false;//追尾中か
+	bool returnToStart = false;//元の位置に戻るか
 
+	TrackingHazard() = default;
+	TrackingHazard(Rectangle rect,Vector2 startPos,float speed,float trackingRange,float maxDistance,bool isTracking,bool returnToStart)
+     :rect(rect),startPos(startPos),speed(speed),trackingRange(trackingRange),maxDistance(maxDistance),isTracking(isTracking),
+		returnToStart(returnToStart){}
+
+	bool HitPlayer(const Rectangle& player)const override{
+		return CheckCollisionRecs(player, rect);
+	}
+
+	void UpdateMotion(const Rectangle& player, float dt) {
+		Vector2 playerCenter = { player.x + player.width / 2,
+								player.y + player.height / 2 };
+		Vector2 thCenter = { rect.x + rect.width / 2,
+							rect.y + rect.height / 2 };
+		//===========プレイヤーと追尾とげの中心間ベクトル===========
+		float dx = playerCenter.x - thCenter.x;
+		float dy = playerCenter.y - thCenter.y;
+
+		float distance = sqrtf(dx * dx + dy * dy);
+		//===========とげとスタート位置間ベクトル===========
+		float dxStart = startPos.x - thCenter.x;
+		float dyStart = startPos.y - thCenter.y;
+		float distanceStart = sqrtf(dxStart * dxStart + dyStart * dyStart);
+		//=====追尾中============
+		if (distance <= trackingRange) {
+			isTracking = true;
+			returnToStart = false;
+			if (distance >= 1.0f) {
+				float dirX = dx / distance;//単位ベクトル化
+				float dirY = dy / distance;
+				float moveX = dirX * speed * dt;
+				float moveY = dirY * speed * dt;
+				rect.x += moveX;
+				rect.y += moveY;
+			}
+		}
+		//=====追尾範囲外==========
+		else if (distance > trackingRange) {
+			isTracking = false;
+			returnToStart = true;
+
+			if (distanceStart >= 1.0f) {
+				float  dirStartX = dxStart / distanceStart;
+				float  disSartY = dyStart / distanceStart;
+				float moveStartX = dirStartX * speed * 0.5f * dt;
+				float moveStartY = disSartY * speed * 0.5f * dt;
+				rect.x += moveStartX;
+				rect.y += moveStartY;
+			}
+		}
+		else {
+			//元の位置に戻る
+			rect.x = startPos.x;
+			rect.y = startPos.y;
+		    returnToStart = false; 
+		}
+	}
 };
 
 //スパイク型トランポリン
