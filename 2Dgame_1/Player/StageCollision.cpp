@@ -653,14 +653,19 @@ static bool CheckPlayerNearBelow(const Rectangle& player, const Rectangle& obj, 
 	return nearBelow && fromBelow;
 }
 
+static void ApplyPlatformDelta(const IMovingPlatform& platform, Rectangle& player) {
+	Vector2 delta = platform.GetDelta();
+	player.x += delta.x;
+	player.y += delta.y;
+}
+
 //プレイヤーが移動床Xに乗っているときの処理プレイヤーも一緒に動かす
 static void MoveWithPlayer(const Stage& stage, Rectangle& player, Vector2& velocity, float dt) {
 	for (int i = 0; i < stage.movePlatformsX.Size(); i++) {
 		const auto& mpx = stage.movePlatformsX.Get(i);
 		// 遅延完了後で、かつプレイヤーが乗っている場合のみ移動
 		if (mpx.ismoved && mpx.onplayer) {
-			Vector2 delta = mpx.GetDelta();
-			player.x += delta.x;
+			ApplyPlatformDelta(mpx, player);
 		}
 	}
 }
@@ -712,9 +717,7 @@ static void MoveWithCirclePlatform(const Stage& stage, Rectangle& player, Vector
 		const auto& cp = stage.circlePlatforms.Get(i);
 		bool overlapX = CheckOverlapX(player, cp.GetBounds());
 		if (cp.onPlayer && overlapX) {
-			Vector2 delta = cp.GetDelta();
-			player.x += delta.x;
-			player.y += delta.y;
+			ApplyPlatformDelta(cp, player);
 		}
 	}
 }
