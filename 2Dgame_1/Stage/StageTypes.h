@@ -154,9 +154,7 @@ struct Stage {
 	int movePlatformCountYXY;
 
 	//乗ると動く床
-	MovePlatformX movePlatformsX[MAX_MOVEPLATFORM];
-	MovePlatformX moveplatformsXInit[MAX_MOVEPLATFORM];
-	int movePlatformCountX;
+	GimmickGroup<MovePlatformX, MAX_MOVEPLATFORM> movePlatformsX;
 
 
 	//とげ

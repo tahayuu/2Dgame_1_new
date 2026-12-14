@@ -49,7 +49,6 @@ void StageInit_1(Stage& stage, EnemyManager& enemyManager, ItemManager& itemMana
 
 	stage.hazards[0] = { 1500, 470, 90, 30 };
 	stage.hazardCount = 4;
-	stage.movePlatformCountX = 1;
 	while (stage.upDouwnPlatforms.Size() < 1) stage.upDouwnPlatforms.Add({}); // Preserve legacy slot count
 	// itemBlockCount は削除（GimmickGroup::Size()を使用）
 	//カウント設定
@@ -67,10 +66,7 @@ void StageInit_1(Stage& stage, EnemyManager& enemyManager, ItemManager& itemMana
 		stage.splitplatformsInit[i] = stage.splitPlatforms[i];
 	}
 
-	// この配列は未移行のMovePlatformXに属するため専用カウンタを使用する。
-	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		stage.moveplatformsXInit[i] = stage.movePlatformsX[i];
-	}
+
 	// itemBlocksInit コピーは削除（GimmickGroup::Add()が自動保存）
 
 }

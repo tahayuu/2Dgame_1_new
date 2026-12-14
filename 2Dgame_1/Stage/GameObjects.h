@@ -7,7 +7,7 @@
 #include "IBreakable.h"
 #include "AudioManager.h"
 #include "IMovingPlatform.h"
-#include "cmath"
+#include <cmath>
 // ================================================================
 // GameObjects.h の役割
 // ---------------------------------------------------------------
