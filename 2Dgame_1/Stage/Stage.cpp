@@ -23,17 +23,17 @@
 // ================================================================
 
 static auto GetResetGroups(Stage& stage) {
-	return std::array<IGimmickGroup*, 22>{
-		&stage.touchBreakBlocks,& stage.gravityBlocks,& stage.itemBlocks,& stage.breakableBlocks,
-		& stage.clearBlocksX,& stage.buttonBlocks,& stage.deathBlocks,& stage.bottomBreakBlocks,
-        & stage.commentBlocks,& stage.cursorBottoms,& stage.tempFloors,& stage.tempFloorSwitches,
-		& stage.icePlatforms,& stage.fallingPlatforms,& stage.knockBackWalls,& stage.upRisingPlatforms,
-	    & stage.upDouwnPlatforms,& stage.rotatingBalls,& stage.moveRotatingBalls,
-		& stage.rollingBalls,& stage.jumpPlatfroms,& stage.craneLaunchPads
+	return std::array<IGimmickGroup*, 23>{
+		&stage.touchBreakBlocks, & stage.gravityBlocks, & stage.itemBlocks, & stage.breakableBlocks,
+			& stage.clearBlocksX, & stage.buttonBlocks, & stage.deathBlocks, & stage.bottomBreakBlocks,
+			& stage.commentBlocks, & stage.cursorBottoms, & stage.tempFloors, & stage.tempFloorSwitches,
+			& stage.icePlatforms, & stage.fallingPlatforms, & stage.knockBackWalls, & stage.upRisingPlatforms,
+			& stage.upDouwnPlatforms, & stage.rotatingBalls, & stage.moveRotatingBalls,
+			& stage.rollingBalls, & stage.jumpPlatfroms, & stage.craneLaunchPads, & stage.movePlatformsX
 	};
 }
 static auto GetAllGroups(Stage& stage) {
-	return std::array<IGimmickGroup*, 34>{
+	return std::array<IGimmickGroup*, 35>{
 		&stage.touchBreakBlocks,& stage.bottomBreakBlocks,& stage.gravityBlocks,& stage.buttonBlocks,& stage.itemBlocks,
 		& stage.deathBlocks,& stage.breakableBlocks,& stage.clearBlocks,& stage.clearBlocksX,& stage.commentBlocks,
 	
@@ -299,8 +299,8 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 		stage.gravityCooldown -= dt;
 	}
 	//動く床X
-	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		auto& mpx = stage.movePlatformsX[i];
+	for (int i = 0; i < stage.movePlatformsX.Size(); i++) {
+		auto& mpx = stage.movePlatformsX.Get(i);
 		if (mpx.onplayer && !mpx.ismoved) {//プレイヤーが乗っている場合
 			mpx.timer += dt;
 			if (mpx.timer > mpx.delay) {
@@ -818,9 +818,7 @@ void StageReset(Stage& stage) {
 	for (int i = 0; i < stage.movePlatformCountYXY; i++) {
 		stage.movePlatformsYXY[i] = stage.movePlatformsYXYInit[i];
 	}
-	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		stage.movePlatformsX[i] = stage.moveplatformsXInit[i];
-	}
+	
 	for (int i = 0; i < stage.splitPlatformCount; i++) {
 		auto& sp = stage.splitPlatforms[i];
 		sp.base = sp.baseInit;
@@ -830,9 +828,6 @@ void StageReset(Stage& stage) {
 		float halfW = sp.base.width / 2;
 		sp.left = { sp.base.x,sp.base.y,halfW,sp.base.height };
 		sp.right = { sp.base.x + halfW,sp.base.y,halfW,sp.base.height };
-	}
-	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		stage.moveplatformsXInit[i] = stage.movePlatformsX[i];
 	}
 
 	for (int i = 0; i < stage.switchPlatformCount; i++) {
@@ -893,7 +888,6 @@ void StageClear(Stage& stage) {
 	stage.cursorPlatformCount = 0;
 	stage.moveUpPlatformCount = 0;
 	stage.circlePlatformCount = 0;
-	stage.movePlatformCountX = 0;
 	stage.movePlatformCountYXY = 0;
 	stage.exitDoorCount = 0;
 	stage.warpCount = 0;

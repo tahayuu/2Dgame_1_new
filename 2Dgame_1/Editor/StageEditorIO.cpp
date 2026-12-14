@@ -232,12 +232,12 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
             }break;
         case EditorObjectType::MOVE_PLATFORM_X:
             if (c[t] < MAX_MOVEPLATFORM) {
-                int i = c[t]++; auto& m = stage.movePlatformsX[i];
+                int i = c[t]++; auto& m = stage.movePlatformsX.Get(i);
                 // p0=moveSpeed, p1=moveDistance, p2=delay
                 m.rect = o.rect; m.moveSpeed = o.params[0]; m.moveDistance = o.params[1];
                 m.timer = 0; m.delay = o.params[2]; m.triggerd = false; m.ismoved = false; m.onplayer = false;
-                m.initialX = o.rect.x;  // 初期X座標を記録
-                stage.moveplatformsXInit[i] = m;
+                m.initialX = o.rect.x; m.prevX = o.rect.x;  // 初期X座標を記録
+                if (stage.movePlatformsX.Add(m)) ++c[t];
             }break;
         case EditorObjectType::MOVEPLATFORMYXY:
             if (c[t] < MAX_MOVEPLATFORM) {
@@ -726,7 +726,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
     stage.batteryHumanCount = c[14]; stage.cursorPlatformCount = c[15];
 
     stage.splitPlatformCount = c[18]; stage.circlePlatformCount = c[19];
-    stage.movePlatformCountX = c[20];
     stage.switchPlatformCount = c[35];
     stage.exitDoorCount = c[37];
     stage.layerDoorCount = c[38];
@@ -968,10 +967,10 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         PlacedObject o = { EditorObjectType::CIRCLE_PLATFORM,{cp.center.x - al,cp.center.y - al,al * 2,al * 2} };
         o.params[0] = cp.radius; o.params[1] = cp.angleSpeed; ed.objects.push_back(o);
     }
-    for (int i = 0; i < s.movePlatformCountX; i++) {
-        PlacedObject o = { EditorObjectType::MOVE_PLATFORM_X,s.movePlatformsX[i].rect };
-        o.params[0] = s.movePlatformsX[i].moveSpeed; o.params[1] = s.movePlatformsX[i].moveDistance;
-        o.params[2] = s.movePlatformsX[i].delay; ed.objects.push_back(o);
+    for (int i = 0; i < s.movePlatformsX.Size(); i++) {
+        PlacedObject o = { EditorObjectType::MOVE_PLATFORM_X,s.movePlatformsX.Get(i).rect };
+        o.params[0] = s.movePlatformsX.Get(i).moveSpeed; o.params[1] = s.movePlatformsX.Get(i).moveDistance;
+        o.params[2] = s.movePlatformsX.Get(i).delay; ed.objects.push_back(o);
     }
     for (int i = 0; i < s.moveHazards.Size(); i++) {
         PlacedObject o = { EditorObjectType::MOVE_HAZARD,s.moveHazards.Get(i).rect };
