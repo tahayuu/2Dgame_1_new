@@ -85,7 +85,7 @@ static bool IsGimmickDrawnInline(const Stage& stage, const Rectangle& rect) {
 	// 吹っ飛ばし壁
 	for (int i = 0; i < stage.knockBackWalls.Size(); i++) if (IsSameRect(stage.knockBackWalls.GetInitial(i).rect, rect)) return true;
 	// 乗ると動く床X
-	for (int i = 0; i < stage.movePlatformCountX; i++) if (IsSameRect(stage.moveplatformsXInit[i].GetBounds(), rect)) return true;
+	for (int i = 0; i < stage.movePlatformsX.Size(); i++) if (IsSameRect(stage.movePlatformsX.GetInitial(i).GetBounds(), rect)) return true;
 	// スイッチ床
 	for (int i = 0; i < stage.switchPlatformCount; i++) if (IsSameRect(stage.switchplatformsInit[i].rect, rect)) return true;
 	// わかれる床（base rect）
@@ -555,9 +555,9 @@ void StageDraw(
 		DrawRectangleLinesEx(hit, 2, GREEN);
 	}
 	//乗ると動く床X
-	for (int i = 0; i < stage.movePlatformCountX; i++) {
-		const auto& mpx = stage.movePlatformsX[i];
-		if (!TryDrawMovingGimmickSprite(stage, stage.moveplatformsXInit[i].GetBounds(), mpx.GetBounds())) {
+	for (int i = 0; i < stage.movePlatformsX.Size(); i++) {
+		const auto& mpx = stage.movePlatformsX.Get(i);
+		if (!TryDrawMovingGimmickSprite(stage, stage.movePlatformsX.GetInitial(i).GetBounds(), mpx.GetBounds())) {
 			DrawRectangleRec(mpx.GetBounds(), DARKGRAY);
 		}
 	}
