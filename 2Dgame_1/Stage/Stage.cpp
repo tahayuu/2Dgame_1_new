@@ -23,23 +23,24 @@
 // ================================================================
 
 static auto GetResetGroups(Stage& stage) {
-	return std::array<IGimmickGroup*, 23>{
+	return std::array<IGimmickGroup*, 24>{
 		&stage.touchBreakBlocks, & stage.gravityBlocks, & stage.itemBlocks, & stage.breakableBlocks,
 			& stage.clearBlocksX, & stage.buttonBlocks, & stage.deathBlocks, & stage.bottomBreakBlocks,
 			& stage.commentBlocks, & stage.cursorBottoms, & stage.tempFloors, & stage.tempFloorSwitches,
 			& stage.icePlatforms, & stage.fallingPlatforms, & stage.knockBackWalls, & stage.upRisingPlatforms,
 			& stage.upDouwnPlatforms, & stage.rotatingBalls, & stage.moveRotatingBalls,
-			& stage.rollingBalls, & stage.jumpPlatfroms, & stage.craneLaunchPads, & stage.movePlatformsX
+			& stage.rollingBalls, & stage.jumpPlatfroms, & stage.craneLaunchPads, & stage.movePlatformsX, &stage.circlePlatforms
 	};
 }
 static auto GetAllGroups(Stage& stage) {
-	return std::array<IGimmickGroup*, 35>{
+	return std::array<IGimmickGroup*, 36>{
 		&stage.touchBreakBlocks,& stage.bottomBreakBlocks,& stage.gravityBlocks,& stage.buttonBlocks,& stage.itemBlocks,
 		& stage.deathBlocks,& stage.breakableBlocks,& stage.clearBlocks,& stage.clearBlocksX,& stage.commentBlocks,
 	
 		& stage.tempFloors,& stage.tempFloorSwitches,& stage.icePlatforms,& stage.moveDownPlatforms,
 		& stage.jumpPlatfroms,& stage.knockBackWalls,& stage.fallingPlatforms,& stage.upRisingPlatforms,
 		& stage.upDouwnPlatforms,& stage.craneLaunchPads,& stage.spikeBouncers,
+		&stage.movePlatformsX, &stage.circlePlatforms,
 
         & stage.moveHazards,& stage.moveHazardsExtY,& stage.moveDownHazardsExtY,& stage.moveHazardsRight,
 		& stage.trackingHazards,& stage.rotatingBalls,& stage.moveRotatingBalls,& stage.rollingBalls,
@@ -518,8 +519,8 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 	}
 
 	//円軌道床
-	for (int i = 0; i < stage.circlePlatformCount; i++) {
-		stage.circlePlatforms[i].UpdateMotion(dt);
+	for (std::size_t i = 0; i < stage.circlePlatforms.Size(); i++) {
+		stage.circlePlatforms.Get(i).UpdateMotion(dt);
 	}
 
 	//回転する鉄球
@@ -860,7 +861,7 @@ void StageReset(Stage& stage) {
 void StageClear(Stage& stage) {
 	StageThemeUnload(stage.theme);
 
-	// 移行済みの全GimmickGroupの登録件数をまとめてクリア（34種類）。
+	// 移行済みの全GimmickGroupの登録件数をまとめてクリア（36種類）。
 	// ブロック・スイッチ系
 	for (auto* group : GetAllGroups(stage)) {
 		group->Clear();
@@ -887,7 +888,6 @@ void StageClear(Stage& stage) {
 	stage.switchPlatformCount = 0;
 	stage.cursorPlatformCount = 0;
 	stage.moveUpPlatformCount = 0;
-	stage.circlePlatformCount = 0;
 	stage.movePlatformCountYXY = 0;
 	stage.exitDoorCount = 0;
 	stage.warpCount = 0;
