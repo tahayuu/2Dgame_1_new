@@ -526,10 +526,7 @@ void StageUpdate(Stage& stage, float dt, ItemManager& itemManager, Camera2D came
 	//回転する鉄球
 	for (int i = 0; i < stage.rotatingBalls.Size(); i++) {
 		auto& rb = stage.rotatingBalls.Get(i);
-		rb.angle += rb.angularSpeed * dt;
-		// 0〜2πの範囲に収める（角度の正規化）
-		if (rb.angle > 2.0f * PI)rb.angle -= 2.0f * PI;
-		if (rb.angle < 0.0f)rb.angle += 2.0f * PI;
+		rb.UpdateMotion(dt);
 	}
 
 	//アームを中心に回転しする鉄球
