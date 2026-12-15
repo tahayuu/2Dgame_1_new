@@ -130,7 +130,53 @@ struct CursorPlatform {
 			rect.y + rect.height / 2
 		};
 	}
+
+	bool UpdateDragState(Vector2 mousePos, bool mouseDown) {
+		bool mouseOnPlatform = CheckCollisionPointRec(mousePos, rect);
+			if (mouseDown && mouseOnPlatform && isDragging) {
+				isDragging = true;
+			}
+			if (!mouseDown) {
+			    isDragging =  false;
+			}
+			return false;
+	}
+
+	void UpdateMotion(Vector2 mousePos, float dt) {
+		if (isDragging && !onGround) {
+			Vector2 center = GetCenter();
+
+			// マウス位置と床の中心位置の差分ベクトルを計算
+			Vector2 dir = {
+				mousePos.x - center.x,
+				mousePos.y - center.y
+				/*  x が正なら、カーソルは床の右側にある
+					x が	負なら、カーソルは床の左側にある
+					y が正なら、カーソルは床の下側にある
+					y が負なら、カーソルは床の上側にある*/
+			};
+			float dis = sqrt(dir.x * dir.x + dir.y * dir.y);//距離を計算
+
+			if (dis > 1.0f) {
+				//正規化
+				dir.x /= dis;
+				dir.y /= dis;
+
+				float moveDist = followSpeed * dt;//移動距離 = 速度 × 時間
+
+				if (moveDist > maxDistance) {
+					moveDist = maxDistance;
+				}
+
+				rect.x += dir.x * moveDist;
+				rect.y += dir.y * moveDist;
+			}
+
+		}
+	}
+
 };
+
 //カーソルによって作動
 struct CursorBottom {
 	Rectangle rect;
@@ -146,6 +192,21 @@ struct CursorBottom {
 			rect.x + rect.width / 2,
 			rect.y + rect.height / 2
 		};
+	}
+	bool UpdateClickState(Vector2 mousePos, bool mouseClicked) {
+		bool mouseOnBottom = CheckCollisionPointRec(mousePos, rect);
+		// ホバー状態の更新
+		isActive = mouseOnBottom;
+		// 発動済みなら再クリック不可
+		if (oneShot && triggered) {
+			return false;
+		}
+    	// クリック判定
+		if (mouseClicked && mouseOnBottom) {
+			triggered = true;
+			return true;
+		}
+		return false;
 	}
 };
 

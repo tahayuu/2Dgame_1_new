@@ -62,49 +62,10 @@ static void UpdateCursorPlatform(Stage& stage, float dt, Camera2D camera,PlayerS
 
 		if (!cp.isActive) continue; // 非アクティブならスキップ
 
-		bool mouseOnPlatform = CheckCollisionPointRec(mousePos, cp.rect);
-
-		if (mouseDown && mouseOnPlatform && !cp.isDragging) {
-			cp.isDragging = true;
+		if (cp.UpdateDragState(mousePos, mouseDown)) {
 			AudioPlaySfx(audio, SfxId::cursolFloor);
 		}
-		if (!mouseDown) {
-			cp.isDragging = false;
-		}
-
-		if (cp.isDragging && !cp.onGround) {
-			Vector2 center = cp.GetCenter();
-			Vector2 platformCenter = {
-				cp.rect.x + cp.rect.width / 2,
-				cp.rect.y + cp.rect.height / 2
-			};//床の中心位置
-			// マウス位置と床の中心位置の差分ベクトルを計算
-			Vector2 dir = {
-				mousePos.x - center.x,
-				mousePos.y - center.y
-				/*  x が正なら、カーソルは床の右側にある
-					x が	負なら、カーソルは床の左側にある
-					y が正なら、カーソルは床の下側にある
-					y が負なら、カーソルは床の上側にある*/
-			};
-			float dis = sqrt(dir.x * dir.x + dir.y * dir.y);//距離を計算
-
-			if (dis > 1.0f) {
-				//正規化
-				dir.x /= dis;
-				dir.y /= dis;
-
-				float moveDist = cp.followSpeed * dt;//移動距離 = 速度 × 時間
-
-				if (moveDist > cp.maxDistance) {
-					moveDist = cp.maxDistance;
-				}
-
-				cp.rect.x += dir.x * moveDist;
-				cp.rect.y += dir.y * moveDist;
-			}
-
-		}
+		cp.UpdateMotion(mousePos, dt);
 	}
 }
 
@@ -174,20 +135,10 @@ static void UpdateCursorBottom(Stage& stage, float dt, Camera2D camera, AudioMan
 
 	for (std::size_t i = 0; i < stage.cursorBottoms.Size(); i++) {
 		auto& cb = stage.cursorBottoms.Get(i);
-		bool mouseOnBottom = CheckCollisionPointRec(mousePos, cb.rect);
-
-		// 見た目用ホバー状態
-		cb.isActive = mouseOnBottom;
-
-		// oneShot なら再クリック不可
-		if (cb.oneShot && cb.triggered) continue;
-
-		if (mouseClicked && mouseOnBottom) {
+		if (cb.UpdateClickState(mousePos,mouseClicked)) {
 			AudioPlaySfx(audio, SfxId::cursolButton);
-			cb.triggered = true;
 			ActivateRollingBallsByCursorBottom(stage, cb);
 		}
-
 	}
 }
 
