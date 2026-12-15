@@ -286,13 +286,12 @@ bool StageHitHazard(const Stage& stage, const Rectangle& player) {//const Stage&
 		}
 	}
 
-	//動くとげをみる
-	for (int i = 0; i < stage.moveHazards.Size(); i++) {
-		const auto& mh = stage.moveHazards.Get(i);
-		if (mh.HitPlayer(player)) {
-			return true;
-		}
+	// 動くとげをみる
+	if (HitHazardGroup(stage.moveHazards, player)) {
+		return true;
 	}
+
+	
 
 	for (std::size_t i = 0; i < stage.deathBlocks.Size(); i++) {
 		if (CheckCollisionRecs(player, stage.deathBlocks.Get(i))) {

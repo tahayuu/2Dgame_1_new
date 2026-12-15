@@ -10,6 +10,19 @@ void ClearGimmickSignals(Stage& stage) {
 	}
 }
 
+void ApplySignalSource(Stage& stage, const ISignalSource& source) {
+	if (!source.IsSignalActive()) {
+		return;
+	}
+	int signalId = source.GetSignalId();
+
+	if (!IsValidSignalId(signalId)) {
+		return;
+	}
+
+	stage.gimmickSignals[signalId] = true;
+}
+
 
 /*1. すべての信号をOFFにする
 
@@ -27,13 +40,7 @@ void RebuildGimmickSignals(Stage& stage) {
 	ClearGimmickSignals(stage);
 
 	for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-		const DistanceTriggerPiece& trigger = stage.distanceTriggerPieces[i];
-		// 離れた距離で発動するピースが初期位置から外れているかどうかを判定する
-		if (!trigger.detached) continue;
-		// 離れた距離で発動するピースが初期位置から外れている場合、対応する信号をONにする
-		if (!IsValidSignalId(trigger.outputSignalId)) continue;
-
-		stage.gimmickSignals[trigger.outputSignalId] = true;
+		ApplySignalSource(stage,stage.distanceTriggerPieces[i]);
 	}
 }
 

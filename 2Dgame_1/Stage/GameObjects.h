@@ -8,6 +8,7 @@
 #include "AudioManager.h"
 #include "IMovingPlatform.h"
 #include "IHazard.h"
+#include "ISignalSource.h"
 #include <cmath>
 // ================================================================
 // GameObjects.h の役割
@@ -1005,7 +1006,7 @@ struct SnapSlot {
 	float effectTimer = 0.0f;// エフェクト用タイマー
 };
 
-struct DistanceTriggerPiece {
+struct DistanceTriggerPiece :public ISignalSource{
 	DragPiece drag;
 	int outputSignalId = 0;
 	float detachDistance = 80.0f;//離れた距離
@@ -1016,6 +1017,14 @@ struct DistanceTriggerPiece {
 	  ON → OFF → ON → OFF
 	  そのため、発動距離と解除距離を分ける*/
 	bool detached = false;//現在初期位置から外れているか
+
+	int GetSignalId()const override {
+		return outputSignalId;
+	}
+	bool IsSignalActive() const override {
+		return detached;
+	}
+
 };
 
 struct savePoint {

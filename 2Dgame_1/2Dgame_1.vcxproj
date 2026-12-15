@@ -205,6 +205,7 @@
     <ClInclude Include="IGimmickGroup.h" />
     <ClInclude Include="IHazard.h" />
     <ClInclude Include="IMovingPlatform.h" />
+    <ClInclude Include="ISignalSource.h" />
     <ClInclude Include="Stage\GimmickGroup.h" />
     <ClInclude Include="Other\ScreenPunchEffect.h" />
     <ClInclude Include="Ojisan\StageClearDialog.h" />

@@ -344,6 +344,9 @@
     <ClInclude Include="IHazard.h">
       <Filter>ヘッダー ファイル\GimmickGroup.h</Filter>
     </ClInclude>
+    <ClInclude Include="ISignalSource.h">
+      <Filter>ヘッダー ファイル\GimmickGroup.h</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Page Include="ojisan_lines.text">
