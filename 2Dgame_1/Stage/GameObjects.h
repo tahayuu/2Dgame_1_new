@@ -1075,6 +1075,23 @@ struct DragPiece {
 	bool allowSwap = true;// スナップ失敗時に他のピースと入れ替え可能か
 	bool lockOnSolve = true;// 正解スロットにスナップしたらロックするか
 	bool locked = false;// ロック状態（正解スロットにスナップ済みか）
+
+	float GetDistanceFromInitialRect() const {
+		const Vector2 currentCenter = {
+			rect.x + rect.width * 0.5f,
+			rect.y + rect.height * 0.5f
+		};
+
+		const Vector2 initialCenter = {
+			initialRect.x + initialRect.width * 0.5f,
+			initialRect.y + initialRect.height * 0.5f
+		};
+
+		const float dx = currentCenter.x - initialCenter.x;
+		const float dy = currentCenter.y - initialCenter.y;
+
+		return sqrtf(dx * dx + dy * dy);
+	}
 };
 
 // スナップ可能なスロット
@@ -1120,6 +1137,27 @@ struct DistanceTriggerPiece :public ISignalSource{
 		return detached;
 	}
 
+	void UpdateDistanceTriggerState() {
+		const float distance = drag.GetDistanceFromInitialRect();
+
+		if (!detached &&distance >= detachDistance) {
+			detached = true;
+		}
+		else if (detached &&distance <= reattachDistance) {
+			detached = false;
+		}
+	}
+
+	bool CanReattach()const {
+		const float distance = drag.GetDistanceFromInitialRect();
+		return distance <= reattachDistance;
+	}
+
+	void Reattach() {
+		drag.rect = drag.initialRect;
+		drag.state = DragPieceState::FREE;
+		detached = false;
+	}
 };
 
 struct savePoint {

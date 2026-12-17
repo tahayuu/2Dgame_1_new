@@ -407,13 +407,8 @@ bool UpdateDistanceTriggerPieces(
         );
 
         if (mouseReleased) {
-            const float distance =
-                GetDistanceFromInitialRect(piece);
-
-            if (distance <= trigger.reattachDistance) {
-                piece.rect = piece.initialRect;
-                piece.state = DragPieceState::FREE;
-                trigger.detached = false;
+            if (trigger.CanReattach()) {
+                trigger.Reattach();
             }
             else if (piece.returnOnMiss) {
                 StartDistanceTriggerReturn(trigger);
@@ -431,9 +426,7 @@ bool UpdateDistanceTriggerPieces(
     }
 
     for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        UpdateDistanceTriggerState(
-            stage.distanceTriggerPieces[i]
-        );
+        stage.distanceTriggerPieces->UpdateDistanceTriggerState();
     }
 
     bool hasAnimation = false;
