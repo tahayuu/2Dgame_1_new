@@ -226,6 +226,40 @@ struct Magnet {
 			rect.y + rect.height / 2
 		};
 	}
+
+	void UpdateActivation(Vector2 mousePos, bool mouseDown) {
+		bool mouseOnMagnet = CheckCollisionPointRec(mousePos, rect);
+
+		if (mouseOnMagnet && mouseDown) {
+			isActive = true;
+			triggerd = true;
+		}
+		else if (!mouseDown) {
+			isActive = false;
+			triggerd = false;
+		}
+	}
+
+	void ApplyForce(const Rectangle& player, Vector2& velocity) {
+		if (!isActive) return;
+		Vector2 magnetCenter = GetCenter();
+		Vector2 playerCenter = { player.x + player.width / 2,
+								 player.y + player.height / 2 };
+		Vector2 dir = { magnetCenter.x - playerCenter.x,magnetCenter.y - playerCenter.y };
+		float dis = sqrt(dir.x * dir.x + dir.y * dir.y);
+		if (dis > 1.0f) {
+			dir.x /= dis;
+			dir.y /= dis;
+			float movedis = Force;
+			if (dis > maxDistance) {
+				isActive = false;
+			}
+			else {
+				velocity.x += dir.x * movedis;
+				velocity.y += dir.y * movedis;
+			}
+		}
+	}
 };
 
 

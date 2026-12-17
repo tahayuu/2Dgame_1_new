@@ -668,47 +668,9 @@ void UpdateMagnet(Stage& stage, Rectangle& player, Vector2& velocity, float dt, 
 	for (std::size_t i = 0; i < stage.magnets.Size(); i++) {
 		auto& mg = stage.magnets.Get(i);
 
+		mg.UpdateActivation(mousePos, mouseDown);
+		mg.ApplyForce(player, velocity);
 
-
-		bool mouseOnMagnet = CheckCollisionPointRec(mousePos, mg.rect);
-		/*if (mouseDown) {
-			mg.triggerd = true;
-		}*/
-		if (mouseOnMagnet && mouseDown) {
-			mg.isActive = true;
-			mg.triggerd = true;
-		}
-		else if (!mouseDown) {
-			mg.isActive = false;
-			mg.triggerd = false;
-		}
-
-		if (mg.isActive) {
-			Vector2 magnetCenter = mg.GetCenter();
-			Vector2 playerCenter = {
-				player.x + player.width / 2,
-				player.y + player.height / 2
-			};
-			Vector2 dir = {
-				magnetCenter.x - playerCenter.x,
-				magnetCenter.y - playerCenter.y
-			};
-
-			float dis = sqrt(dir.x * dir.x + dir.y * dir.y);
-			if (dis > 1.0f) {
-				dir.x /= dis;
-				dir.y /= dis;
-
-				float movedis = mg.Force;
-				if (dis > mg.maxDistance) {
-					mg.isActive = false;
-				}
-				else {
-					velocity.x += dir.x * movedis;
-					velocity.y += dir.y * movedis;
-				}
-			}
-		}
 	}
 }
 
