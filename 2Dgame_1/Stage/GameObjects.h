@@ -1092,6 +1092,57 @@ struct DragPiece {
 
 		return sqrtf(dx * dx + dy * dy);
 	}
+
+	void BeginDrag(Vector2 mouseWorld) {
+		state = DragPieceState::DRAGGING;
+		dragOffset = { mouseWorld.x - rect.x,
+		mouseWorld.y - rect.y };
+	}
+	void UpdateDraggedPiecePosition(Vector2 mouseWorld) {
+		rect.x = mouseWorld.x - dragOffset.x;
+		rect.y = mouseWorld.y - dragOffset.y;
+	}
+	void StartPieceMove(Vector2 target, DragPieceState state) {
+		moveStart = { rect.x, rect.y };
+		moveTarget = target;
+		moveTimer = 0.0f;
+		moveDuration = 0.15f;
+		state = state;
+	}
+	void UpdateDragPieceAnimation(float dt) {
+		if (effectTimer > 0.0f) {effectTimer -= dt;}
+
+		if (state != DragPieceState::SNAPPING &&state != DragPieceState::RETURNING) {
+			return;}
+
+		moveTimer += dt;
+
+		float t = moveDuration > 0.0f? moveTimer / moveDuration: 1.0f;
+
+		if (t > 1.0f) {t = 1.0f;}
+
+		const float eased = 1.0f - powf(1.0f - t, 3.0f);
+
+		rect.x =moveStart.x +(moveTarget.x - moveStart.x) * eased;
+
+		rect.y =moveStart.y +(moveTarget.y - moveStart.y) * eased;
+
+		if (t < 1.0f) {return;}
+
+		rect.x = moveTarget.x;
+		rect.y = moveTarget.y;
+
+		if (state == DragPieceState::SNAPPING) {
+			state = DragPieceState::SNAPPED;
+			effectTimer = 0.18f;
+		}
+		else {
+			state = currentSlotId >= 0
+				? DragPieceState::SNAPPED
+				: DragPieceState::FREE;
+		}
+	}
+
 };
 
 // スナップ可能なスロット
@@ -1116,6 +1167,63 @@ struct SnapSlot {
 	bool highlighted = false;// ハイライト表示中か
 
 	float effectTimer = 0.0f;// エフェクト用タイマー
+	Vector2 GetCenter()const {
+		return{ rect.x + rect.width,rect.y + rect.height };
+	}
+	Vector2 GetPiecePositionInSlot(const DragPiece& piece) {
+		return {
+			rect.x + (rect.width - piece.rect.width) * 0.5f,
+			rect.y + (rect.height - piece.rect.height) * 0.5f
+		};
+	}
+	float GetDistanceToPiece(const DragPiece& piece)const {
+		const Vector2 slotCenter = GetRectCenter(rect);
+		const Vector2 pieceCenter = GetRectCenter(piece.rect);
+		const float dx = pieceCenter.x - slotCenter.x;
+		const float dy = pieceCenter.y - pieceCenter.y;
+	return sqrtf(dx * dx + dy * dy);
+		
+	}
+	// ピースが配置されているか
+	bool IsOccupied() const {
+		return occupiedPieceId != -1;
+	}
+
+	// 正解となるピースが指定されているか
+	bool HasRequiredPiece() const {
+		return requiredPieceId >0;
+	}
+
+	// 正しいピースが配置されているか
+	bool IsCorrect() const {
+		return HasRequiredPiece() && occupiedPieceId == requiredPieceId;
+	}
+
+	// ピースの登録
+	void Occupy(int pieceId) {
+		occupiedPieceId = pieceId;
+	}
+
+	// ピースの登録解除
+	void ClearOccupancy() {
+		occupiedPieceId = -1;
+	}
+	// エフェクトを開始する
+	void StartEffect() {
+		effectTimer = 0.25f;
+	}
+
+	// エフェクトの再生時間を更新する
+	void UpdateEffect(float dt) {
+		if (effectTimer > 0.0f) {
+			effectTimer -= dt;
+		}
+	}
+
+	// エフェクトが再生中か判定する
+	bool IsEffectActive() const {
+		return effectTimer > 0;
+	}
 };
 
 struct DistanceTriggerPiece :public ISignalSource{

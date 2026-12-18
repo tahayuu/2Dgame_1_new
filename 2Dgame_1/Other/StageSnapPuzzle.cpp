@@ -6,121 +6,15 @@
 static Vector2 GetRectCenter(const Rectangle& rect) {
     return { rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f };
 }
-
-// ピースの移動を開始する（スナップ中や元の位置に戻る場合に使用）
-static void StartPieceMove(DragPiece& piece, Vector2 target, DragPieceState state) {
-    piece.moveStart = { piece.rect.x, piece.rect.y };
-    piece.moveTarget = target;
-    piece.moveTimer = 0.0f;
-    piece.moveDuration = 0.15f;
-    piece.state = state;
-}
-// ピースの移動アニメーションを更新する
-static void UpdateDragPieceAnimation(DragPiece& piece, float dt) {
-    if (piece.effectTimer > 0.0f) {
-        piece.effectTimer -= dt;
-    }
-
-    if (piece.state != DragPieceState::SNAPPING &&
-        piece.state != DragPieceState::RETURNING) {
-        return;
-    }
-
-    piece.moveTimer += dt;
-
-    float t = piece.moveDuration > 0.0f
-        ? piece.moveTimer / piece.moveDuration
-        : 1.0f;
-
-    if (t > 1.0f) {
-        t = 1.0f;
-    }
-
-    const float eased = 1.0f - powf(1.0f - t, 3.0f);
-
-    piece.rect.x =
-        piece.moveStart.x +
-        (piece.moveTarget.x - piece.moveStart.x) * eased;
-
-    piece.rect.y =
-        piece.moveStart.y +
-        (piece.moveTarget.y - piece.moveStart.y) * eased;
-
-    if (t < 1.0f) {
-        return;
-    }
-
-    piece.rect.x = piece.moveTarget.x;
-    piece.rect.y = piece.moveTarget.y;
-
-    if (piece.state == DragPieceState::SNAPPING) {
-        piece.state = DragPieceState::SNAPPED;
-        piece.effectTimer = 0.18f;
-    }
-    else {
-        piece.state = piece.currentSlotId >= 0
-            ? DragPieceState::SNAPPED
-            : DragPieceState::FREE;
-    }
-}
-
-static float GetDistanceFromInitialRect(const DragPiece& piece) {
-    const Vector2 currentCenter = GetRectCenter(piece.rect);
-    const Vector2 initialCenter = GetRectCenter(piece.initialRect);
-
-    const float dx = currentCenter.x - initialCenter.x;
-    const float dy = currentCenter.y - initialCenter.y;
-
-    return sqrtf(dx * dx + dy * dy);
-}
-static void UpdateDistanceTriggerState(DistanceTriggerPiece& trigger) {
-    const float distance = GetDistanceFromInitialRect(trigger.drag);
-
-    if (!trigger.detached &&
-        distance >= trigger.detachDistance) {
-
-        trigger.detached = true;
-    }
-    else if (trigger.detached &&
-        distance <= trigger.reattachDistance) {
-
-        trigger.detached = false;
-    }
-}
-
 static void StartDistanceTriggerReturn(DistanceTriggerPiece& trigger) {
     DragPiece& piece = trigger.drag;
 
-    StartPieceMove(
-        piece,
-        {
-            piece.initialRect.x,
-            piece.initialRect.y
-        },
-        DragPieceState::RETURNING
-    );
+    piece.StartPieceMove(
+        {piece.initialRect.x, piece.initialRect.y }, DragPieceState::RETURNING );
 }
 
-static void BeginDragPiece(DragPiece& piece, Vector2 mouseWorld) {
-    piece.state = DragPieceState::DRAGGING;
 
-    piece.dragOffset = {
-        mouseWorld.x - piece.rect.x,
-        mouseWorld.y - piece.rect.y
-    };
-}
-static void UpdateDraggedPiecePosition(DragPiece& piece, Vector2 mouseWorld) {
-    piece.rect.x = mouseWorld.x - piece.dragOffset.x;
-    piece.rect.y = mouseWorld.y - piece.dragOffset.y;
-}
 
-// ピースをスロットの中央に配置するための座標を計算する
-static Vector2 GetPiecePositionInSlot(const DragPiece& piece, const SnapSlot& slot) {
-    return {
-        slot.rect.x + (slot.rect.width - piece.rect.width) * 0.5f,
-        slot.rect.y + (slot.rect.height - piece.rect.height) * 0.5f
-    };
-}
 // グループIDとスロットIDに一致するスロットのインデックスを検索する
 static int FindSlotIndex(const Stage& stage, int groupId, int slotId) {
     for (int i = 0; i < stage.snapSlotCount; i++) {
@@ -139,18 +33,18 @@ static int FindPieceIndex(const Stage& stage, int groupId, int pieceId) {
 }
 
 // ピースをスロットの中央に移動させる（スナップ中に使用）
-static void StartPieceMoveToSlot(DragPiece& piece, const SnapSlot& slot) {
-    StartPieceMove(piece, GetPiecePositionInSlot(piece, slot), DragPieceState::SNAPPING);
+static void StartPieceMoveToSlot(DragPiece& piece,SnapSlot& slot) {
+    piece.StartPieceMove(slot.GetPiecePositionInSlot(piece), DragPieceState::SNAPPING);
 }
 
 static void StartPieceReturn(Stage& stage, DragPiece& piece) {
     const int originSlotIndex = FindSlotIndex(stage, piece.groupId, piece.dragOriginSlotId);
     Vector2 target = { piece.initialRect.x, piece.initialRect.y };
 
-    if (originSlotIndex >= 0) target = GetPiecePositionInSlot(piece, stage.snapSlots[originSlotIndex]);
+    if (originSlotIndex >= 0) target = stage.snapSlots[originSlotIndex].GetPiecePositionInSlot(piece);
 
     piece.dragOriginSlotId = -1;
-    StartPieceMove(piece, target, DragPieceState::RETURNING);
+    piece.StartPieceMove(target, DragPieceState::RETURNING);
 }
 
 static bool CanUseDestinationSlot(const Stage& stage, const DragPiece& piece, const SnapSlot& slot) {
@@ -165,7 +59,6 @@ static bool CanUseDestinationSlot(const Stage& stage, const DragPiece& piece, co
 }
 
 static int FindNearestSnapSlot(const Stage& stage, const DragPiece& piece) {
-    const Vector2 pieceCenter = GetRectCenter(piece.rect);
     float nearestDistance = FLT_MAX;
     int nearestIndex = -1;
 
@@ -173,17 +66,13 @@ static int FindNearestSnapSlot(const Stage& stage, const DragPiece& piece) {
         const SnapSlot& slot = stage.snapSlots[i];
         if (!CanUseDestinationSlot(stage, piece, slot)) continue;
 
-        const Vector2 slotCenter = GetRectCenter(slot.rect);
-        const float dx = pieceCenter.x - slotCenter.x;
-        const float dy = pieceCenter.y - slotCenter.y;
-        const float distance = sqrtf(dx * dx + dy * dy);
+        const float distance = slot.GetDistanceToPiece(piece);
 
         if (distance <= slot.snapRadius && distance < nearestDistance) {
             nearestDistance = distance;
             nearestIndex = i;
         }
     }
-
     return nearestIndex;
 }
 
@@ -205,9 +94,9 @@ static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIn
         DragPiece& otherPiece = stage.dragPieces[otherPieceIndex];
         SnapSlot& origin = stage.snapSlots[originSlotIndex];
 
-        origin.occupiedPieceId = otherPiece.pieceId;
+        origin.Occupy(otherPiece.pieceId);
         origin.effectTimer = 0.25f;
-        otherPiece.currentSlotId = origin.slotId;
+        destination.Occupy(piece.pieceId);
         otherPiece.dragOriginSlotId = -1;
         StartPieceMoveToSlot(otherPiece, origin);
     }
@@ -229,10 +118,10 @@ bool IsSnapGroupSolved(const Stage& stage, int groupId) {
     bool hasRequiredSlot = false;
     for (int i = 0; i < stage.snapSlotCount; i++) {
         const SnapSlot& slot = stage.snapSlots[i];
-        if (slot.groupId != groupId || slot.requiredPieceId <= 0) continue;
+        if (slot.groupId != groupId || !slot.HasRequiredPiece()) continue;
 
         hasRequiredSlot = true;
-        if (slot.occupiedPieceId != slot.requiredPieceId) return false;
+        if (!slot.IsCorrect()) return false;
     }
 
     return hasRequiredSlot;
@@ -241,8 +130,7 @@ bool IsSnapGroupSolved(const Stage& stage, int groupId) {
 static void ApplySolvedLocks(Stage& stage) {
     for (int i = 0; i < stage.snapSlotCount; i++) {
         const SnapSlot& slot = stage.snapSlots[i];
-        if (!slot.lockOnCorrect || slot.requiredPieceId <= 0) continue;
-        if (slot.occupiedPieceId != slot.requiredPieceId) continue;
+        if (!slot.lockOnCorrect || !slot.IsCorrect()) continue;
 
         const int pieceIndex = FindPieceIndex(stage, slot.groupId, slot.occupiedPieceId);
         if (pieceIndex >= 0) stage.dragPieces[pieceIndex].locked = true;
@@ -256,15 +144,12 @@ static void ApplySolvedLocks(Stage& stage) {
 // ピースのアニメーションを更新する
 static void UpdatePieceAnimations(Stage& stage, float dt) {
     for (int i = 0; i < stage.dragPieceCount; i++) {
-        UpdateDragPieceAnimation(stage.dragPieces[i], dt);
+        stage.dragPieces[i].UpdateDragPieceAnimation(dt);
     }
 
     for (int i = 0; i < stage.snapSlotCount; i++) {
         SnapSlot& slot = stage.snapSlots[i];
-
-        if (slot.effectTimer > 0.0f) {
-            slot.effectTimer -= dt;
-        }
+        stage.snapSlots[i].UpdateEffect(dt);
     }
 }
 
@@ -289,7 +174,7 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
             stage.snapMouseCaptured = true;
             consumedThisFrame = true;
             piece.dragOriginSlotId = piece.currentSlotId;
-            BeginDragPiece(piece, mouseWorld);
+            piece.BeginDrag(mouseWorld);
             break;
         }
     }
@@ -297,7 +182,7 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
     if (stage.draggingSnapPieceIndex >= 0) {
         DragPiece& piece = stage.dragPieces[stage.draggingSnapPieceIndex];
 		DistanceTriggerPiece& trigger = stage.distanceTriggerPieces[stage.draggingDistanceTriggerPieceIndex];
-        UpdateDraggedPiecePosition(piece, mouseWorld);
+        piece.BeginDrag(mouseWorld);
 
         const int candidateSlotIndex = FindNearestSnapSlot(stage, piece);
         if (candidateSlotIndex >= 0) {
@@ -337,11 +222,7 @@ bool UpdateDistanceTriggerPieces(
     bool allowMouseInput
 ) {
     for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        UpdateDragPieceAnimation(
-            stage.distanceTriggerPieces[i].drag,
-            dt
-        );
-    }
+        stage.dragPieces[i].UpdateDragPieceAnimation( dt);}
 
     const Vector2 mouseWorld =
         GetScreenToWorld2D(
@@ -387,7 +268,7 @@ bool UpdateDistanceTriggerPieces(
             stage.distanceTriggerMouseCaptured = true;
             consumedThisFrame = true;
 
-            BeginDragPiece(piece, mouseWorld);
+            piece.BeginDrag(mouseWorld);
             break;
         }
     }
@@ -401,10 +282,7 @@ bool UpdateDistanceTriggerPieces(
 
         DragPiece& piece = trigger.drag;
 
-        UpdateDraggedPiecePosition(
-            piece,
-            mouseWorld
-        );
+        piece.UpdateDraggedPiecePosition(mouseWorld);
 
         if (mouseReleased) {
             if (trigger.CanReattach()) {
@@ -426,7 +304,7 @@ bool UpdateDistanceTriggerPieces(
     }
 
     for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        stage.distanceTriggerPieces->UpdateDistanceTriggerState();
+        stage.distanceTriggerPieces[i].UpdateDistanceTriggerState();
     }
 
     bool hasAnimation = false;
@@ -538,7 +416,7 @@ void InitializeSnapPuzzles(Stage& stage) {
         if (slotIndex >= 0 && stage.snapSlots[slotIndex].occupiedPieceId < 0) {
             SnapSlot& slot = stage.snapSlots[slotIndex];
             slot.occupiedPieceId = piece.pieceId;
-            const Vector2 position = GetPiecePositionInSlot(piece, slot);
+            const Vector2 position = slot.GetPiecePositionInSlot(piece);
             piece.rect.x = position.x;
             piece.rect.y = position.y;
             piece.state = DragPieceState::SNAPPED;
