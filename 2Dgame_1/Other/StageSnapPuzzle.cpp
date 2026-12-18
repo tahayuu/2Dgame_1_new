@@ -17,8 +17,8 @@ static void StartDistanceTriggerReturn(DistanceTriggerPiece& trigger) {
 
 // グループIDとスロットIDに一致するスロットのインデックスを検索する
 static int FindSlotIndex(const Stage& stage, int groupId, int slotId) {
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        const SnapSlot& slot = stage.snapSlots[i];
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        const SnapSlot& slot = stage.snapSlots.Get(i);
         if (slot.groupId == groupId && slot.slotId == slotId) return i;
     }
     return -1;
@@ -41,7 +41,7 @@ static void StartPieceReturn(Stage& stage, DragPiece& piece) {
     const int originSlotIndex = FindSlotIndex(stage, piece.groupId, piece.dragOriginSlotId);
     Vector2 target = { piece.initialRect.x, piece.initialRect.y };
 
-    if (originSlotIndex >= 0) target = stage.snapSlots[originSlotIndex].GetPiecePositionInSlot(piece);
+    if (originSlotIndex >= 0) target = stage.snapSlots.Get(originSlotIndex).GetPiecePositionInSlot(piece);
 
     piece.dragOriginSlotId = -1;
     piece.StartPieceMove(target, DragPieceState::RETURNING);
@@ -62,8 +62,8 @@ static int FindNearestSnapSlot(const Stage& stage, const DragPiece& piece) {
     float nearestDistance = FLT_MAX;
     int nearestIndex = -1;
 
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        const SnapSlot& slot = stage.snapSlots[i];
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        const SnapSlot& slot = stage.snapSlots.Get(i);
         if (!CanUseDestinationSlot(stage, piece, slot)) continue;
 
         const float distance = slot.GetDistanceToPiece(piece);
@@ -78,10 +78,10 @@ static int FindNearestSnapSlot(const Stage& stage, const DragPiece& piece) {
 
 static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIndex) {
     if (pieceIndex < 0 || pieceIndex >= stage.dragPieces.Size()) return false;
-    if (destinationSlotIndex < 0 || destinationSlotIndex >= stage.snapSlotCount) return false;
+    if (destinationSlotIndex < 0 || destinationSlotIndex >= stage.snapSlots.Size()) return false;
 
     DragPiece& piece = stage.dragPieces.Get(pieceIndex);
-    SnapSlot& destination = stage.snapSlots[destinationSlotIndex];
+    SnapSlot& destination = stage.snapSlots.Get(destinationSlotIndex);
     const int originSlotIndex = FindSlotIndex(stage, piece.groupId, piece.dragOriginSlotId);
     const int otherPieceId = destination.occupiedPieceId;
 
@@ -92,7 +92,7 @@ static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIn
         if (otherPieceIndex < 0 || stage.dragPieces.Get(otherPieceIndex).locked) return false;
 
         DragPiece& otherPiece = stage.dragPieces.Get(otherPieceIndex);
-        SnapSlot& origin = stage.snapSlots[originSlotIndex];
+        SnapSlot& origin = stage.snapSlots.Get(originSlotIndex);
 
         origin.Occupy(otherPiece.pieceId);
         origin.StartEffect();
@@ -101,7 +101,7 @@ static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIn
         StartPieceMoveToSlot(otherPiece, origin);
     }
     else if (originSlotIndex >= 0) {
-        stage.snapSlots[originSlotIndex].ClearOccupancy();
+        stage.snapSlots.Get(originSlotIndex).ClearOccupancy();
     }
 
     destination.Occupy(piece.pieceId);
@@ -116,8 +116,8 @@ bool IsSnapGroupSolved(const Stage& stage, int groupId) {
     if (groupId <= 0) return false;
 
     bool hasRequiredSlot = false;
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        const SnapSlot& slot = stage.snapSlots[i];
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        const SnapSlot& slot = stage.snapSlots.Get(i);
         if (slot.groupId != groupId || !slot.HasRequiredPiece()) continue;
 
         hasRequiredSlot = true;
@@ -128,8 +128,8 @@ bool IsSnapGroupSolved(const Stage& stage, int groupId) {
 }
 
 static void ApplySolvedLocks(Stage& stage) {
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        const SnapSlot& slot = stage.snapSlots[i];
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        const SnapSlot& slot = stage.snapSlots.Get(i);
         if (!slot.lockOnCorrect || !slot.IsCorrect()) continue;
 
         const int pieceIndex = FindPieceIndex(stage, slot.groupId, slot.occupiedPieceId);
@@ -147,9 +147,9 @@ static void UpdatePieceAnimations(Stage& stage, float dt) {
         stage.dragPieces.Get(i).UpdateDragPieceAnimation(dt);
     }
 
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        SnapSlot& slot = stage.snapSlots[i];
-        stage.snapSlots[i].UpdateEffect(dt);
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        SnapSlot& slot = stage.snapSlots.Get(i);
+        stage.snapSlots.Get(i).UpdateEffect(dt);
     }
 }
 
@@ -159,8 +159,8 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
     UpdatePieceAnimations(stage, dt);
 
     // ② スロットのハイライトをリセット
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        stage.snapSlots[i].highlighted = false;
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        stage.snapSlots.Get(i).highlighted = false;
     }
 
     // ③ マウス入力の取得
@@ -205,7 +205,7 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
 
         // 配置可能なスロットをハイライトする
         if (candidateSlotIndex >= 0) {
-            stage.snapSlots[candidateSlotIndex].highlighted = true;
+            stage.snapSlots.Get(candidateSlotIndex).highlighted = true;
         }
 
         // ⑥ マウスを離した瞬間の処理
@@ -232,7 +232,7 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
 
                 // 移動元のスロットの占有を解除
                 if (originSlotIndex >= 0) {
-                    stage.snapSlots[originSlotIndex].ClearOccupancy();
+                    stage.snapSlots.Get(originSlotIndex).ClearOccupancy();
                 }
 
                 piece.currentSlotId = -1;
@@ -417,7 +417,7 @@ static void DrawPiece(const DragPiece& piece) {
 }
 
 void DrawSnapPuzzles(const Stage& stage) {
-    for (int i = 0; i < stage.snapSlotCount; i++) DrawSlot(stage.snapSlots[i]);
+    for (int i = 0; i < stage.snapSlots.Size(); i++) DrawSlot(stage.snapSlots.Get(i));
 
     for (int i = 0; i < stage.dragPieces.Size(); i++) {
         if (i == stage.draggingSnapPieceIndex) continue;
@@ -456,8 +456,8 @@ void InitializeSnapPuzzles(Stage& stage) {
     stage.draggingSnapPieceIndex = -1;
     stage.snapMouseCaptured = false;
 
-    for (int i = 0; i < stage.snapSlotCount; i++) {
-        SnapSlot& slot = stage.snapSlots[i];
+    for (int i = 0; i < stage.snapSlots.Size(); i++) {
+        SnapSlot& slot = stage.snapSlots.Get(i);
         slot.occupiedPieceId = -1;
         slot.highlighted = false;
         slot.effectTimer = 0.0f;
@@ -471,8 +471,8 @@ void InitializeSnapPuzzles(Stage& stage) {
         piece.effectTimer = 0.0f;
 
         const int slotIndex = FindSlotIndex(stage, piece.groupId, piece.currentSlotId);
-        if (slotIndex >= 0 && stage.snapSlots[slotIndex].occupiedPieceId < 0) {
-            SnapSlot& slot = stage.snapSlots[slotIndex];
+        if (slotIndex >= 0 && stage.snapSlots.Get(slotIndex).occupiedPieceId < 0) {
+            SnapSlot& slot = stage.snapSlots.Get(slotIndex);
             slot.occupiedPieceId = piece.pieceId;
             const Vector2 position = slot.GetPiecePositionInSlot(piece);
             piece.rect.x = position.x;
@@ -489,7 +489,7 @@ void InitializeSnapPuzzles(Stage& stage) {
     ApplySolvedLocks(stage);
 
     stage.dragPieces.SaveInitialState();
-    for (int i = 0; i < stage.snapSlotCount; i++) stage.snapSlotsInit[i] = stage.snapSlots[i];
+    stage.snapSlots.SaveInitialState();
 }
 void InitializeDistanceTriggerPieces(Stage& stage) {
     stage.draggingDistanceTriggerPieceIndex = -1;
@@ -516,7 +516,7 @@ void InitializeDistanceTriggerPieces(Stage& stage) {
 }
 void ResetSnapPuzzles(Stage& stage) {
     stage.dragPieces.Reset();
-    for (int i = 0; i < stage.snapSlotCount; i++) stage.snapSlots[i] = stage.snapSlotsInit[i];
+    stage.snapSlots.Reset();
     stage.draggingSnapPieceIndex = -1;
     stage.snapMouseCaptured = false;
 }

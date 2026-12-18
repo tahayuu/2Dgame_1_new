@@ -635,8 +635,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
 
         case EditorObjectType::SNAP_SLOT:
             if (c[t] < Stage::MAX_SNAP_SLOTS) {
-                int i = c[t]++;
-                SnapSlot& slot = stage.snapSlots[i];
+                SnapSlot slot{};
 
                 slot.rect = o.rect;
 
@@ -656,6 +655,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 slot.occupiedPieceId = -1;
                 slot.highlighted = false;
                 slot.effectTimer = 0.0f;
+                if (stage.snapSlots.Add(slot)) ++c[t];
             }
             break;
         case EditorObjectType::DISTANCE_TRIGGER_PIECE:
@@ -748,7 +748,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
     stage.ojisanPunchAreaCount = c[48];
     stage.warpCount = c[49];
     stage.movePlatformCountYXY = c[(int)EditorObjectType::MOVEPLATFORMYXY];
-    stage.snapSlotCount = c[(int)EditorObjectType::SNAP_SLOT];
 	stage.savePointCount = c[(int)EditorObjectType::SAVE_POINT];
 
     InitializeSnapPuzzles(stage);// SnapPuzzle の初期化
@@ -1217,8 +1216,8 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
     }
 
 
-    for (int i = 0; i < s.snapSlotCount; i++) {
-        const SnapSlot& slot = s.snapSlotsInit[i];
+    for (int i = 0; i < s.snapSlots.Size(); i++) {
+        const SnapSlot& slot = s.snapSlots.GetInitial(i);
 
         PlacedObject o;
         o.type = EditorObjectType::SNAP_SLOT;

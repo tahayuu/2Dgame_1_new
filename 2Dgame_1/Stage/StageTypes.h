@@ -226,9 +226,7 @@ bool distanceTriggerMouseCaptured = false;// 離れた距離で発動するピ�
 static constexpr int MAX_GIMMICK_SIGNALS = 254;// ギミック信号の最大数
 bool gimmickSignals[MAX_GIMMICK_SIGNALS] = {};
 
-SnapSlot snapSlots[MAX_SNAP_SLOTS];// スナップスロットの配列
-SnapSlot snapSlotsInit[MAX_SNAP_SLOTS];// スナップスロットの初期化用配列
-int snapSlotCount = 0;
+GimmickGroup<SnapSlot, MAX_SNAP_SLOTS> snapSlots;
 
 int draggingSnapPieceIndex = -1;
 bool snapMouseCaptured = false;
