@@ -1014,6 +1014,7 @@ enum class EventActionType {
 	ChacgeJumpKey,//ジャンプキーを変える
 	ChangeSpriteAndJumpKey,//スプライトとジャンプキーを変える
 };
+struct Stage;
 
 struct EventChanger {
 	Rectangle rect;
@@ -1034,7 +1035,11 @@ struct EventChanger {
 	SpriteId originalSpriteId = SpriteId::None;//元のスプライトID
 	int originalJumpMode = 0;//元のジャンプモード
 	bool originalStateSaved = false;//元の状態を保存したか
-
+public:
+	void Update(Stage& stage, const Rectangle& playerRect);
+private:
+	void ApplyEventChanger(Stage& stage);
+	void RestoreEventChanger(Stage& stage);
 
 };
 

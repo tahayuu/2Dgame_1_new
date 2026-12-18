@@ -10,9 +10,7 @@ static DecoSprite* FindDecoSpriteByEventId(
         return nullptr;
     }
 
-    for (int i = 0;
-        i < stage.decoSpriteCount;
-        i++) {
+    for (int i = 0; i < stage.decoSpriteCount; i++) {
 
         DecoSprite& deco =
             stage.decoSprites[i];
@@ -26,154 +24,81 @@ static DecoSprite* FindDecoSpriteByEventId(
 }
 
 // EventChangerを発動する
-static void ApplyEventChanger(
-    Stage& stage,
-    EventChanger& event
-) {
-    DecoSprite* target =
-        FindDecoSpriteByEventId(
-            stage,
-            event.targetEventId
-        );
+ void EventChanger::ApplyEventChanger(Stage& stage) {
+    DecoSprite* target = FindDecoSpriteByEventId(stage,targetEventId);
 
-    // 最初に発動したときだけ元の状態を保存する
-    if (!event.originalStateSaved) {
+    if (!originalStateSaved) {
         if (target != nullptr) {
-            event.originalSpriteId =
-                target->spriteId;
+            originalSpriteId = target->spriteId;
         }
 
-        event.originalJumpMode =
-            stage.currentJumpMode;
-
-        event.originalStateSaved = true;
+        originalJumpMode = stage.currentJumpMode;
+        originalStateSaved = true;
     }
 
-    // changedSpriteIdがNoneなら画像は変更しない
-    if (target != nullptr &&
-        event.changedSpriteId !=
-        SpriteId::None) {
-
-        target->spriteId =
-            event.changedSpriteId;
+    if (target != nullptr && changedSpriteId != SpriteId::None) {
+        target->spriteId = changedSpriteId;
     }
 
-    // -1ならジャンプ設定は変更しない
-    if (event.jumpMode >= 0) {
-        stage.currentJumpMode =
-            event.jumpMode;
+    if (jumpMode >= 0) {
+        stage.currentJumpMode = jumpMode;
     }
 
-    event.triggered = true;
+   triggered = true;
 }
 
 // EventChangerの変更を元へ戻す
-static void RestoreEventChanger(
-    Stage& stage,
-    EventChanger& event
-) {
-    if (!event.originalStateSaved) {
-        return;
-    }
+ void EventChanger::RestoreEventChanger(Stage& stage) {
+     if (!originalStateSaved) {
+         return;}
 
-    DecoSprite* target =
-        FindDecoSpriteByEventId(
-            stage,
-            event.targetEventId
-        );
+     DecoSprite* target = FindDecoSpriteByEventId(stage, targetEventId);
 
-    if (target != nullptr) {
-        target->spriteId =
-            event.originalSpriteId;
-    }
+     if (target != nullptr) {
+         target->spriteId = originalSpriteId;
+     }
 
-    // このイベントがジャンプモードを変更した場合のみ戻す
-    if (event.jumpMode >= 0) {
-        stage.currentJumpMode =
-            event.originalJumpMode;
-    }
-}
+     if (jumpMode >= 0) {
+         stage.currentJumpMode = originalJumpMode;
+     }
+ }
 
-void UpdateEventChangers(
-    Stage& stage,
-    const Rectangle& playerRect
-) {
-    for (int i = 0;
-        i < stage.eventChangers.Size();
-        i++) {
-
-        EventChanger& event =
-            stage.eventChangers.Get(i);
+void EventChanger::Update(Stage& stage, const Rectangle& playerRect) {
 
         // inputSignalIdが1以上なら信号型
         // 0なら従来のプレイヤー接触型
-        const bool useSignal =
-            event.inputSignalId > 0;
+        const bool useSignal =inputSignalId > 0;
 
         bool active = false;
         bool wasActive = false;
 
-        if (useSignal) {
-            active =
-                IsGimmickSignalActive(
-                    stage,
-                    event.inputSignalId
-                );
-
-            wasActive =
-                event.signalWasActive;
+        if (useSignal) { active = IsGimmickSignalActive(  stage, inputSignalId );
+        wasActive = signalWasActive;
         }
-        else {
-            active =
-                CheckCollisionRecs(
-                    playerRect,
-                    event.rect
-                );
-
-            wasActive =
-                event.playerWasInside;
-        }
+        else { active =  CheckCollisionRecs( playerRect,rect );
+        wasActive =playerWasInside;  }
 
         // OFFからONになった瞬間
-        const bool activated =
-            active && !wasActive;
+        const bool activated =active && !wasActive;
 
         // ONからOFFになった瞬間
-        const bool deactivated =
-            !active && wasActive;
+        const bool deactivated =!active && wasActive;
 
         if (activated) {
-            const bool canTrigger =
-                !event.oneShot ||
-                !event.triggered;
+            const bool canTrigger = !oneShot ||!triggered;
 
             if (canTrigger) {
-                ApplyEventChanger(
-                    stage,
-                    event
-                );
+                ApplyEventChanger(stage);
             }
-        }
-
-        if (deactivated &&
-            event.restoreOnExit) {
-
-            RestoreEventChanger(
-                stage,
-                event
-            );
-        }
+        } if (deactivated &&restoreOnExit) {
+  RestoreEventChanger(stage );   }
 
         // 次のフレーム用に現在状態を保存する
-        if (useSignal) {
-            event.signalWasActive =
-                active;
+        if (useSignal) {signalWasActive = active;
         }
-        else {
-            event.playerWasInside =
-                active;
+        else {playerWasInside = active;
         }
-    }
+    
 }
 
 void ResetEventChangers(Stage& stage) {
