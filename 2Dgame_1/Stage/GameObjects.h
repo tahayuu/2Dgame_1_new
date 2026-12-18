@@ -1102,12 +1102,12 @@ struct DragPiece {
 		rect.x = mouseWorld.x - dragOffset.x;
 		rect.y = mouseWorld.y - dragOffset.y;
 	}
-	void StartPieceMove(Vector2 target, DragPieceState state) {
+	void StartPieceMove(Vector2 target, DragPieceState nextState) {
 		moveStart = { rect.x, rect.y };
 		moveTarget = target;
 		moveTimer = 0.0f;
 		moveDuration = 0.15f;
-		state = state;
+		state = nextState;
 	}
 	void UpdateDragPieceAnimation(float dt) {
 		if (effectTimer > 0.0f) {effectTimer -= dt;}
@@ -1168,7 +1168,7 @@ struct SnapSlot {
 
 	float effectTimer = 0.0f;// エフェクト用タイマー
 	Vector2 GetCenter()const {
-		return{ rect.x + rect.width,rect.y + rect.height };
+		return{ rect.x + rect.width*0.5f,rect.y + rect.height *0.5f};
 	}
 	Vector2 GetPiecePositionInSlot(const DragPiece& piece) {
 		return {
@@ -1177,8 +1177,11 @@ struct SnapSlot {
 		};
 	}
 	float GetDistanceToPiece(const DragPiece& piece)const {
-		const Vector2 slotCenter = GetRectCenter(rect);
-		const Vector2 pieceCenter = GetRectCenter(piece.rect);
+		const Vector2 slotCenter = GetCenter();
+		const Vector2 pieceCenter = {
+			piece.rect.x + piece.rect.width * 0.5f,
+			piece.rect.y + piece.rect.height * 0.5f
+		};
 		const float dx = pieceCenter.x - slotCenter.x;
 		const float dy = pieceCenter.y - pieceCenter.y;
 	return sqrtf(dx * dx + dy * dy);

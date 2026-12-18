@@ -95,17 +95,17 @@ static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIn
         SnapSlot& origin = stage.snapSlots[originSlotIndex];
 
         origin.Occupy(otherPiece.pieceId);
-        origin.effectTimer = 0.25f;
-        destination.Occupy(piece.pieceId);
+        origin.StartEffect();
+        otherPiece.currentSlotId = origin.slotId;
         otherPiece.dragOriginSlotId = -1;
         StartPieceMoveToSlot(otherPiece, origin);
     }
     else if (originSlotIndex >= 0) {
-        stage.snapSlots[originSlotIndex].occupiedPieceId = -1;
+        stage.snapSlots[originSlotIndex].ClearOccupancy();
     }
 
-    destination.occupiedPieceId = piece.pieceId;
-    destination.effectTimer = 0.25f;
+    destination.Occupy(piece.pieceId);
+    destination.StartEffect();
     piece.currentSlotId = destination.slotId;
     piece.dragOriginSlotId = -1;
     StartPieceMoveToSlot(piece, destination);
@@ -154,65 +154,122 @@ static void UpdatePieceAnimations(Stage& stage, float dt) {
 }
 
 bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
+
+    // ① アニメーションの更新
     UpdatePieceAnimations(stage, dt);
 
-    for (int i = 0; i < stage.snapSlotCount; i++) stage.snapSlots[i].highlighted = false;
+    // ② スロットのハイライトをリセット
+    for (int i = 0; i < stage.snapSlotCount; i++) {
+        stage.snapSlots[i].highlighted = false;
+    }
 
+    // ③ マウス入力の取得
     const Vector2 mouseWorld = GetScreenToWorld2D(GetMousePosition(), camera);
     const bool mousePressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     const bool mouseReleased = IsMouseButtonReleased(MOUSE_BUTTON_LEFT);
+
     bool consumedThisFrame = stage.snapMouseCaptured;
 
+    // ④ ドラッグの開始
     if (stage.draggingSnapPieceIndex < 0 && mousePressed) {
         for (int i = stage.dragPieceCount - 1; i >= 0; i--) {
+
             DragPiece& piece = stage.dragPieces[i];
+
             if (piece.locked) continue;
-            if (piece.state != DragPieceState::FREE && piece.state != DragPieceState::SNAPPED) continue;
+            if (piece.state != DragPieceState::FREE &&
+                piece.state != DragPieceState::SNAPPED) continue;
             if (!CheckCollisionPointRec(mouseWorld, piece.rect)) continue;
 
             stage.draggingSnapPieceIndex = i;
             stage.snapMouseCaptured = true;
             consumedThisFrame = true;
+
             piece.dragOriginSlotId = piece.currentSlotId;
             piece.BeginDrag(mouseWorld);
+
             break;
         }
     }
 
+    // ⑤ ドラッグ中の処理
     if (stage.draggingSnapPieceIndex >= 0) {
-        DragPiece& piece = stage.dragPieces[stage.draggingSnapPieceIndex];
-		DistanceTriggerPiece& trigger = stage.distanceTriggerPieces[stage.draggingDistanceTriggerPieceIndex];
-        piece.BeginDrag(mouseWorld);
 
+        DragPiece& piece = stage.dragPieces[stage.draggingSnapPieceIndex];
+
+        // ピースをマウスに追従させる
+        piece.UpdateDraggedPiecePosition(mouseWorld);
+
+        // 最も近いスナップ候補を取得する
         const int candidateSlotIndex = FindNearestSnapSlot(stage, piece);
+
+        // 配置可能なスロットをハイライトする
         if (candidateSlotIndex >= 0) {
             stage.snapSlots[candidateSlotIndex].highlighted = true;
+        }
 
-            if (PlacePieceInSlot(stage, stage.draggingSnapPieceIndex, candidateSlotIndex)) {
-                stage.draggingSnapPieceIndex = -1;
+        // ⑥ マウスを離した瞬間の処理
+        if (mouseReleased) {
+
+            // スロットへの配置を試みる
+            const bool placed =
+                candidateSlotIndex >= 0 &&
+                PlacePieceInSlot(stage, stage.draggingSnapPieceIndex, candidateSlotIndex);
+
+            // 配置に成功した場合
+            if (placed) {
                 ApplySolvedLocks(stage);
             }
-        }
-        else if (piece.returnOnMiss) {
-            StartDistanceTriggerReturn(trigger);
-        }
-        else {
-            piece.state = DragPieceState::FREE;
+
+            // 配置に失敗し、元に戻す設定の場合
+            else if (piece.returnOnMiss) {
+                StartPieceReturn(stage, piece);
+            }
+
+            // 配置に失敗し、その場に置く場合
+            else {
+                const int originSlotIndex = FindSlotIndex(stage, piece.groupId, piece.dragOriginSlotId);
+
+                // 移動元のスロットの占有を解除
+                if (originSlotIndex >= 0) {
+                    stage.snapSlots[originSlotIndex].ClearOccupancy();
+                }
+
+                piece.currentSlotId = -1;
+                piece.dragOriginSlotId = -1;
+                piece.state = DragPieceState::FREE;
+            }
+
+            // ドラッグ状態の解除
+            stage.draggingSnapPieceIndex = -1;
         }
     }
 
-    if (mouseReleased) stage.snapMouseCaptured = false;
+    // ⑦ マウス入力の占有を解除
+    if (mouseReleased) {
+        stage.snapMouseCaptured = false;
+    }
 
+    // ⑧ アニメーション中のピースが存在するか確認
     bool hasAnimation = false;
+
     for (int i = 0; i < stage.dragPieceCount; i++) {
+
         const DragPieceState state = stage.dragPieces[i].state;
-        if (state == DragPieceState::SNAPPING || state == DragPieceState::RETURNING) {
+
+        if (state == DragPieceState::SNAPPING ||
+            state == DragPieceState::RETURNING) {
+
             hasAnimation = true;
             break;
         }
     }
 
-    return consumedThisFrame || stage.snapMouseCaptured || stage.draggingSnapPieceIndex >= 0 || hasAnimation;
+    // ⑨ ほかのギミックのマウス入力を制限するか返す
+    return consumedThisFrame ||
+        stage.snapMouseCaptured ||
+        stage.draggingSnapPieceIndex >= 0 ||
+        hasAnimation;
 }
 
 bool UpdateDistanceTriggerPieces(
@@ -222,7 +279,8 @@ bool UpdateDistanceTriggerPieces(
     bool allowMouseInput
 ) {
     for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        stage.dragPieces[i].UpdateDragPieceAnimation( dt);}
+        stage.distanceTriggerPieces[i].drag.UpdateDragPieceAnimation(dt);
+    }
 
     const Vector2 mouseWorld =
         GetScreenToWorld2D(
