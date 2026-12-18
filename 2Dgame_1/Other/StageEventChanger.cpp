@@ -101,34 +101,23 @@ void EventChanger::Update(Stage& stage, const Rectangle& playerRect) {
     
 }
 
+void UpdateEventChangers(Stage& stage, const Rectangle& playerRect) {
+    for (int i = 0; i < stage.eventChangers.Size(); i++) {
+        EventChanger& event = stage.eventChangers.Get(i);
+        event.Update(stage,playerRect);
+    }
+}
+
 void ResetEventChangers(Stage& stage) {
-    // EventChangerによって変更されたDecoSpriteを
-    // Export直後の初期状態へ戻す
-    for (int i = 0;
-        i < stage.decoSpriteCount;
-        i++) {
 
-        stage.decoSprites[i] =
-            stage.decoSpritesInit[i];
+    // DecoSpriteを初期状態に戻す
+    for (int i = 0; i < stage.decoSpriteCount; i++) {
+        stage.decoSprites[i] = stage.decoSpritesInit[i];
     }
 
-    for (int i = 0;
-        i < stage.eventChangers.Size();
-        i++) {
+    // EventChangerを初期状態に戻す
+    stage.eventChangers.Reset();
 
-        EventChanger& event =
-            stage.eventChangers.Get(i);
-
-        event.triggered = false;
-        event.playerWasInside = false;
-        event.signalWasActive = false;
-
-        event.originalSpriteId =
-            SpriteId::None;
-
-        event.originalJumpMode = 0;
-        event.originalStateSaved = false;
-    }
-
+    // ジャンプモードを初期化
     stage.currentJumpMode = 0;
 }
