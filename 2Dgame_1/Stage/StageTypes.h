@@ -215,9 +215,7 @@ int ojisanPunchAreaCount = 0;
 static constexpr int MAX_DRAG_PIECES = 32;
 static constexpr int MAX_SNAP_SLOTS = 32;
 
-DragPiece dragPieces[MAX_DRAG_PIECES];
-DragPiece dragPiecesInit[MAX_DRAG_PIECES];
-int dragPieceCount = 0;
+GimmickGroup<DragPiece, MAX_DRAG_PIECES> dragPieces;
 
 static constexpr int MAX_DISTANCE_TRIGGER_PIECES = 32;
 

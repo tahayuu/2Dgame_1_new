@@ -25,8 +25,8 @@ static int FindSlotIndex(const Stage& stage, int groupId, int slotId) {
 }
 // ピースIDとグループIDに一致するピースのインデックスを検索する
 static int FindPieceIndex(const Stage& stage, int groupId, int pieceId) {
-    for (int i = 0; i < stage.dragPieceCount; i++) {
-        const DragPiece& piece = stage.dragPieces[i];
+    for (int i = 0; i < stage.dragPieces.Size(); i++) {
+        const DragPiece& piece = stage.dragPieces.Get(i);
         if (piece.groupId == groupId && piece.pieceId == pieceId) return i;
     }
     return -1;
@@ -55,7 +55,7 @@ static bool CanUseDestinationSlot(const Stage& stage, const DragPiece& piece, co
 
     const int otherPieceIndex = FindPieceIndex(stage, piece.groupId, slot.occupiedPieceId);
     if (otherPieceIndex < 0) return false;
-    return !stage.dragPieces[otherPieceIndex].locked;
+    return !stage.dragPieces.Get(otherPieceIndex).locked;
 }
 
 static int FindNearestSnapSlot(const Stage& stage, const DragPiece& piece) {
@@ -77,10 +77,10 @@ static int FindNearestSnapSlot(const Stage& stage, const DragPiece& piece) {
 }
 
 static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIndex) {
-    if (pieceIndex < 0 || pieceIndex >= stage.dragPieceCount) return false;
+    if (pieceIndex < 0 || pieceIndex >= stage.dragPieces.Size()) return false;
     if (destinationSlotIndex < 0 || destinationSlotIndex >= stage.snapSlotCount) return false;
 
-    DragPiece& piece = stage.dragPieces[pieceIndex];
+    DragPiece& piece = stage.dragPieces.Get(pieceIndex);
     SnapSlot& destination = stage.snapSlots[destinationSlotIndex];
     const int originSlotIndex = FindSlotIndex(stage, piece.groupId, piece.dragOriginSlotId);
     const int otherPieceId = destination.occupiedPieceId;
@@ -89,9 +89,9 @@ static bool PlacePieceInSlot(Stage& stage, int pieceIndex, int destinationSlotIn
         if (!piece.allowSwap || originSlotIndex < 0) return false;
 
         const int otherPieceIndex = FindPieceIndex(stage, piece.groupId, otherPieceId);
-        if (otherPieceIndex < 0 || stage.dragPieces[otherPieceIndex].locked) return false;
+        if (otherPieceIndex < 0 || stage.dragPieces.Get(otherPieceIndex).locked) return false;
 
-        DragPiece& otherPiece = stage.dragPieces[otherPieceIndex];
+        DragPiece& otherPiece = stage.dragPieces.Get(otherPieceIndex);
         SnapSlot& origin = stage.snapSlots[originSlotIndex];
 
         origin.Occupy(otherPiece.pieceId);
@@ -133,18 +133,18 @@ static void ApplySolvedLocks(Stage& stage) {
         if (!slot.lockOnCorrect || !slot.IsCorrect()) continue;
 
         const int pieceIndex = FindPieceIndex(stage, slot.groupId, slot.occupiedPieceId);
-        if (pieceIndex >= 0) stage.dragPieces[pieceIndex].locked = true;
+        if (pieceIndex >= 0) stage.dragPieces.Get(pieceIndex).locked = true;
     }
 
-    for (int i = 0; i < stage.dragPieceCount; i++) {
-        DragPiece& piece = stage.dragPieces[i];
+    for (int i = 0; i < stage.dragPieces.Size(); i++) {
+        DragPiece& piece = stage.dragPieces.Get(i);
         if (piece.lockOnSolve && IsSnapGroupSolved(stage, piece.groupId)) piece.locked = true;
     }
 }
 // ピースのアニメーションを更新する
 static void UpdatePieceAnimations(Stage& stage, float dt) {
-    for (int i = 0; i < stage.dragPieceCount; i++) {
-        stage.dragPieces[i].UpdateDragPieceAnimation(dt);
+    for (int i = 0; i < stage.dragPieces.Size(); i++) {
+        stage.dragPieces.Get(i).UpdateDragPieceAnimation(dt);
     }
 
     for (int i = 0; i < stage.snapSlotCount; i++) {
@@ -172,9 +172,9 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
 
     // ④ ドラッグの開始
     if (stage.draggingSnapPieceIndex < 0 && mousePressed) {
-        for (int i = stage.dragPieceCount - 1; i >= 0; i--) {
+        for (int i = static_cast<int>(stage.dragPieces.Size()) - 1; i >= 0; i--) {
 
-            DragPiece& piece = stage.dragPieces[i];
+            DragPiece& piece = stage.dragPieces.Get(i);
 
             if (piece.locked) continue;
             if (piece.state != DragPieceState::FREE &&
@@ -195,7 +195,7 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
     // ⑤ ドラッグ中の処理
     if (stage.draggingSnapPieceIndex >= 0) {
 
-        DragPiece& piece = stage.dragPieces[stage.draggingSnapPieceIndex];
+        DragPiece& piece = stage.dragPieces.Get(stage.draggingSnapPieceIndex);
 
         // ピースをマウスに追従させる
         piece.UpdateDraggedPiecePosition(mouseWorld);
@@ -253,9 +253,9 @@ bool UpdateSnapPuzzles(Stage& stage, Camera2D camera, float dt) {
     // ⑧ アニメーション中のピースが存在するか確認
     bool hasAnimation = false;
 
-    for (int i = 0; i < stage.dragPieceCount; i++) {
+    for (int i = 0; i < stage.dragPieces.Size(); i++) {
 
-        const DragPieceState state = stage.dragPieces[i].state;
+        const DragPieceState state = stage.dragPieces.Get(i).state;
 
         if (state == DragPieceState::SNAPPING ||
             state == DragPieceState::RETURNING) {
@@ -419,13 +419,13 @@ static void DrawPiece(const DragPiece& piece) {
 void DrawSnapPuzzles(const Stage& stage) {
     for (int i = 0; i < stage.snapSlotCount; i++) DrawSlot(stage.snapSlots[i]);
 
-    for (int i = 0; i < stage.dragPieceCount; i++) {
+    for (int i = 0; i < stage.dragPieces.Size(); i++) {
         if (i == stage.draggingSnapPieceIndex) continue;
-        DrawPiece(stage.dragPieces[i]);
+        DrawPiece(stage.dragPieces.Get(i));
     }
 
-    if (stage.draggingSnapPieceIndex >= 0 && stage.draggingSnapPieceIndex < stage.dragPieceCount) {
-        DrawPiece(stage.dragPieces[stage.draggingSnapPieceIndex]);
+    if (stage.draggingSnapPieceIndex >= 0 && stage.draggingSnapPieceIndex < stage.dragPieces.Size()) {
+        DrawPiece(stage.dragPieces.Get(stage.draggingSnapPieceIndex));
     }
 }
 
@@ -463,8 +463,8 @@ void InitializeSnapPuzzles(Stage& stage) {
         slot.effectTimer = 0.0f;
     }
 
-    for (int i = 0; i < stage.dragPieceCount; i++) {
-        DragPiece& piece = stage.dragPieces[i];
+    for (int i = 0; i < stage.dragPieces.Size(); i++) {
+        DragPiece& piece = stage.dragPieces.Get(i);
         piece.locked = false;
         piece.dragOriginSlotId = -1;
         piece.moveTimer = 0.0f;
@@ -488,7 +488,7 @@ void InitializeSnapPuzzles(Stage& stage) {
 
     ApplySolvedLocks(stage);
 
-    for (int i = 0; i < stage.dragPieceCount; i++) stage.dragPiecesInit[i] = stage.dragPieces[i];
+    stage.dragPieces.SaveInitialState();
     for (int i = 0; i < stage.snapSlotCount; i++) stage.snapSlotsInit[i] = stage.snapSlots[i];
 }
 void InitializeDistanceTriggerPieces(Stage& stage) {
@@ -515,7 +515,7 @@ void InitializeDistanceTriggerPieces(Stage& stage) {
     stage.distanceTriggerPieces.SaveInitialState();
 }
 void ResetSnapPuzzles(Stage& stage) {
-    for (int i = 0; i < stage.dragPieceCount; i++) stage.dragPieces[i] = stage.dragPiecesInit[i];
+    stage.dragPieces.Reset();
     for (int i = 0; i < stage.snapSlotCount; i++) stage.snapSlots[i] = stage.snapSlotsInit[i];
     stage.draggingSnapPieceIndex = -1;
     stage.snapMouseCaptured = false;

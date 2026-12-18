@@ -33,7 +33,7 @@ static auto GetResetGroups(Stage& stage) {
 	};
 }
 static auto GetAllGroups(Stage& stage) {
-	return std::array<IGimmickGroup*, 37>{
+	return std::array<IGimmickGroup*, 38>{
 		&stage.touchBreakBlocks,& stage.bottomBreakBlocks,& stage.gravityBlocks,& stage.buttonBlocks,& stage.itemBlocks,
 		& stage.deathBlocks,& stage.breakableBlocks,& stage.clearBlocks,& stage.clearBlocksX,& stage.commentBlocks,
 	
@@ -45,7 +45,7 @@ static auto GetAllGroups(Stage& stage) {
         & stage.moveHazards,& stage.moveHazardsExtY,& stage.moveDownHazardsExtY,& stage.moveHazardsRight,
 		& stage.trackingHazards,& stage.rotatingBalls,& stage.moveRotatingBalls,& stage.rollingBalls,
 	
-		& stage.cursorBottoms,& stage.magnets,& stage.fallingTexts,& stage.decorArrows,& stage.eventChangers, &stage.distanceTriggerPieces
+		& stage.cursorBottoms,& stage.magnets,& stage.fallingTexts,& stage.decorArrows,& stage.eventChangers, &stage.distanceTriggerPieces, &stage.dragPieces
 	};
 }
 
@@ -754,7 +754,7 @@ void StageReset(Stage& stage) {
 void StageClear(Stage& stage) {
 	StageThemeUnload(stage.theme);
 
-	// 移行済みの全GimmickGroupの登録件数をまとめてクリア（37種類）。
+	// 移行済みの全GimmickGroupの登録件数をまとめてクリア（38種類）。
 	// ブロック・スイッチ系
 	for (auto* group : GetAllGroups(stage)) {
 		group->Clear();
@@ -794,7 +794,6 @@ void StageClear(Stage& stage) {
 		stage.ojisanPunchApproachDuration[i] = 0.85f;
 	}
 	stage.decoSpriteCount = 0;
-	stage.dragPieceCount = 0;
 	stage.snapSlotCount = 0;
 	stage.draggingSnapPieceIndex = -1;
 	stage.snapMouseCaptured = false;

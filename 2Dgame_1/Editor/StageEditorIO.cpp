@@ -607,8 +607,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
 
         case EditorObjectType::DRAG_PIECE:
             if (c[t] < Stage::MAX_DRAG_PIECES) {
-                int i = c[t]++;
-                DragPiece& piece = stage.dragPieces[i];
+                DragPiece piece{};
 
                 piece.rect = o.rect;
                 piece.initialRect = o.rect;
@@ -630,6 +629,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 piece.state = DragPieceState::FREE;
                 piece.locked = false;
                 piece.effectTimer = 0.0f;
+                if (stage.dragPieces.Add(piece)) ++c[t];
             }
             break;
 
@@ -748,7 +748,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
     stage.ojisanPunchAreaCount = c[48];
     stage.warpCount = c[49];
     stage.movePlatformCountYXY = c[(int)EditorObjectType::MOVEPLATFORMYXY];
-    stage.dragPieceCount = c[(int)EditorObjectType::DRAG_PIECE];
     stage.snapSlotCount = c[(int)EditorObjectType::SNAP_SLOT];
 	stage.savePointCount = c[(int)EditorObjectType::SAVE_POINT];
 
@@ -1194,8 +1193,8 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         ed.objects.push_back(o);
     }
 
-    for (int i = 0; i < s.dragPieceCount; i++) {
-        const DragPiece& piece = s.dragPiecesInit[i];
+    for (int i = 0; i < s.dragPieces.Size(); i++) {
+        const DragPiece& piece = s.dragPieces.GetInitial(i);
 
         PlacedObject o;
         o.type = EditorObjectType::DRAG_PIECE;
