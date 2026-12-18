@@ -661,9 +661,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
         case EditorObjectType::DISTANCE_TRIGGER_PIECE:
             if (c[t] <
                 Stage::MAX_DISTANCE_TRIGGER_PIECES) {
-                const int i = c[t]++;
-                DistanceTriggerPiece& trigger =
-                    stage.distanceTriggerPieces[i];
+                DistanceTriggerPiece trigger{};
 
                 // 前回の状態が残らないよう全体を初期化
                 trigger = {};
@@ -698,6 +696,7 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 trigger.outputSignalId =
                     static_cast<int>(o.params[0]); trigger.detachDistance = o.params[1];
                 trigger.reattachDistance = o.params[2]; trigger.detached = false;
+                if (stage.distanceTriggerPieces.Add(trigger)) ++c[t];
             }
             break;
         case EditorObjectType::SAVE_POINT:
@@ -751,7 +750,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
     stage.movePlatformCountYXY = c[(int)EditorObjectType::MOVEPLATFORMYXY];
     stage.dragPieceCount = c[(int)EditorObjectType::DRAG_PIECE];
     stage.snapSlotCount = c[(int)EditorObjectType::SNAP_SLOT];
-    stage.distanceTriggerPieceCount = c[(int)EditorObjectType::DISTANCE_TRIGGER_PIECE];
 	stage.savePointCount = c[(int)EditorObjectType::SAVE_POINT];
 
     InitializeSnapPuzzles(stage);// SnapPuzzle の初期化
@@ -1243,9 +1241,9 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         ed.objects.push_back(o);
     }
 
-    for (int i = 0; i < s.distanceTriggerPieceCount; i++) {
+    for (int i = 0; i < s.distanceTriggerPieces.Size(); i++) {
         const DistanceTriggerPiece& trigger =
-            s.distanceTriggerPiecesInit[i];
+            s.distanceTriggerPieces.GetInitial(i);
         const DragPiece& piece = trigger.drag;
         PlacedObject o;
 

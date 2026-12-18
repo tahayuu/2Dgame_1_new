@@ -278,8 +278,8 @@ bool UpdateDistanceTriggerPieces(
     float dt,
     bool allowMouseInput
 ) {
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        stage.distanceTriggerPieces[i].drag.UpdateDragPieceAnimation(dt);
+    for (int i = 0; i < stage.distanceTriggerPieces.Size(); i++) {
+        stage.distanceTriggerPieces.Get(i).drag.UpdateDragPieceAnimation(dt);
     }
 
     const Vector2 mouseWorld =
@@ -301,12 +301,12 @@ bool UpdateDistanceTriggerPieces(
         stage.draggingDistanceTriggerPieceIndex < 0 &&
         mousePressed) {
 
-        for (int i = stage.distanceTriggerPieceCount - 1;
+        for (int i = static_cast<int>(stage.distanceTriggerPieces.Size()) - 1;
             i >= 0;
             i--) {
 
             DistanceTriggerPiece& trigger =
-                stage.distanceTriggerPieces[i];
+                stage.distanceTriggerPieces.Get(i);
 
             DragPiece& piece = trigger.drag;
 
@@ -336,7 +336,7 @@ bool UpdateDistanceTriggerPieces(
             stage.draggingDistanceTriggerPieceIndex;
 
         DistanceTriggerPiece& trigger =
-            stage.distanceTriggerPieces[index];
+            stage.distanceTriggerPieces.Get(index);
 
         DragPiece& piece = trigger.drag;
 
@@ -361,15 +361,15 @@ bool UpdateDistanceTriggerPieces(
         stage.distanceTriggerMouseCaptured = false;
     }
 
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        stage.distanceTriggerPieces[i].UpdateDistanceTriggerState();
+    for (int i = 0; i < stage.distanceTriggerPieces.Size(); i++) {
+        stage.distanceTriggerPieces.Get(i).UpdateDistanceTriggerState();
     }
 
     bool hasAnimation = false;
 
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
+    for (int i = 0; i < stage.distanceTriggerPieces.Size(); i++) {
         const DragPieceState state =
-            stage.distanceTriggerPieces[i].drag.state;
+            stage.distanceTriggerPieces.Get(i).drag.state;
 
         if (state == DragPieceState::RETURNING) {
             hasAnimation = true;
@@ -430,13 +430,13 @@ void DrawSnapPuzzles(const Stage& stage) {
 }
 
 void DrawDistanceTriggerPieces(const Stage& stage) {
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
+    for (int i = 0; i < stage.distanceTriggerPieces.Size(); i++) {
         if (i == stage.draggingDistanceTriggerPieceIndex) {
             continue;
         }
 
         DrawPiece(
-            stage.distanceTriggerPieces[i].drag
+            stage.distanceTriggerPieces.Get(i).drag
         );
     }
 
@@ -444,10 +444,10 @@ void DrawDistanceTriggerPieces(const Stage& stage) {
         stage.draggingDistanceTriggerPieceIndex;
 
     if (draggingIndex >= 0 &&
-        draggingIndex < stage.distanceTriggerPieceCount) {
+        draggingIndex < stage.distanceTriggerPieces.Size()) {
 
         DrawPiece(
-            stage.distanceTriggerPieces[draggingIndex].drag
+            stage.distanceTriggerPieces.Get(draggingIndex).drag
         );
     }
 }
@@ -495,9 +495,9 @@ void InitializeDistanceTriggerPieces(Stage& stage) {
     stage.draggingDistanceTriggerPieceIndex = -1;
     stage.distanceTriggerMouseCaptured = false;
 
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
+    for (int i = 0; i < stage.distanceTriggerPieces.Size(); i++) {
         DistanceTriggerPiece& trigger =
-            stage.distanceTriggerPieces[i];
+            stage.distanceTriggerPieces.Get(i);
 
         DragPiece& piece = trigger.drag;
 
@@ -511,9 +511,8 @@ void InitializeDistanceTriggerPieces(Stage& stage) {
 
         trigger.detached = false;
 
-        stage.distanceTriggerPiecesInit[i] =
-            trigger;
     }
+    stage.distanceTriggerPieces.SaveInitialState();
 }
 void ResetSnapPuzzles(Stage& stage) {
     for (int i = 0; i < stage.dragPieceCount; i++) stage.dragPieces[i] = stage.dragPiecesInit[i];
@@ -522,10 +521,7 @@ void ResetSnapPuzzles(Stage& stage) {
     stage.snapMouseCaptured = false;
 }
 void ResetDistanceTriggerPieces(Stage& stage) {
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-        stage.distanceTriggerPieces[i] =
-            stage.distanceTriggerPiecesInit[i];
-    }
+    stage.distanceTriggerPieces.Reset();
 
     stage.draggingDistanceTriggerPieceIndex = -1;
     stage.distanceTriggerMouseCaptured = false;

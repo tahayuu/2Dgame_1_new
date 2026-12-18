@@ -39,8 +39,8 @@ void ApplySignalSource(Stage& stage, const ISignalSource& source) {
 void RebuildGimmickSignals(Stage& stage) {
 	ClearGimmickSignals(stage);
 
-	for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
-		ApplySignalSource(stage,stage.distanceTriggerPieces[i]);
+	for (int i = 0; i < stage.distanceTriggerPieces.Size(); i++) {
+		ApplySignalSource(stage,stage.distanceTriggerPieces.Get(i));
 	}
 }
 

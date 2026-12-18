@@ -221,10 +221,8 @@ int dragPieceCount = 0;
 
 static constexpr int MAX_DISTANCE_TRIGGER_PIECES = 32;
 
-DistanceTriggerPiece distanceTriggerPieces[MAX_DISTANCE_TRIGGER_PIECES];
-DistanceTriggerPiece distanceTriggerPiecesInit[MAX_DISTANCE_TRIGGER_PIECES];
+GimmickGroup<DistanceTriggerPiece, MAX_DISTANCE_TRIGGER_PIECES> distanceTriggerPieces;
 
-int distanceTriggerPieceCount = 0;// 離れた距離で発動するピースの数
 int draggingDistanceTriggerPieceIndex = -1;// 離れた距離で発動するピースのドラッグ中インデックス
 bool distanceTriggerMouseCaptured = false;// 離れた距離で発動するピースのマウスキャプチャ中か
 static constexpr int MAX_GIMMICK_SIGNALS = 254;// ギミック信号の最大数
