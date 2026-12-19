@@ -440,9 +440,240 @@ inline int RunGimmickRoundTripTests() {
             } else check(false, "DISTANCE_TRIGGER_PIECE second Add");
         } else check(false, "DISTANCE_TRIGGER_PIECE first Add");
     }
+    {
+        PlacedObject input{EditorObjectType::PLATFORM, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromPlatform(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromPlatform(*second, 0);
+                check(equal(a,b), "PLATFORM canonical round trip");
+                
+            } else check(false, "PLATFORM second Add");
+        } else check(false, "PLATFORM first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::BACK_PLATFORM, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromBackPlatform(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromBackPlatform(*second, 0);
+                check(equal(a,b), "BACK_PLATFORM canonical round trip");
+                
+            } else check(false, "BACK_PLATFORM second Add");
+        } else check(false, "BACK_PLATFORM first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::HAZARD, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromHazard(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromHazard(*second, 0);
+                check(equal(a,b), "HAZARD canonical round trip");
+                
+            } else check(false, "HAZARD second Add");
+        } else check(false, "HAZARD first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::MOVE_UP_PLATFORM, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromMoveUpPlatform(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromMoveUpPlatform(*second, 0);
+                check(equal(a,b), "MOVE_UP_PLATFORM canonical round trip");
+                
+            } else check(false, "MOVE_UP_PLATFORM second Add");
+        } else check(false, "MOVE_UP_PLATFORM first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::BATTERY_HUMAN, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromBatteryHuman(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromBatteryHuman(*second, 0);
+                check(equal(a,b), "BATTERY_HUMAN canonical round trip");
+                
+            } else check(false, "BATTERY_HUMAN second Add");
+        } else check(false, "BATTERY_HUMAN first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::CURSOR_PLATFORM, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromCursorPlatform(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromCursorPlatform(*second, 0);
+                check(equal(a,b), "CURSOR_PLATFORM canonical round trip");
+                
+            } else check(false, "CURSOR_PLATFORM second Add");
+        } else check(false, "CURSOR_PLATFORM first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::SPLIT_PLATFORM, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromSplitPlatform(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromSplitPlatform(*second, 0);
+                check(equal(a,b), "SPLIT_PLATFORM canonical round trip");
+                
+            } else check(false, "SPLIT_PLATFORM second Add");
+        } else check(false, "SPLIT_PLATFORM first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::MOVEPLATFORMYXY, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromMovePlatformYXY(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromMovePlatformYXY(*second, 0);
+                check(equal(a,b), "MOVEPLATFORMYXY canonical round trip");
+                
+            } else check(false, "MOVEPLATFORMYXY second Add");
+        } else check(false, "MOVEPLATFORMYXY first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::SWITCH_PLATFORM, {100,200,80,80}};
+        InitDefaultParams(input);
+        Rectangle button{120, 150, 40, 40};
+        if (GimmickFactory::AddToStage(input,*stage, &button)) {
+            auto a = GimmickAdapter::FromSwitchPlatform(*stage, 0);
+            auto btn = GimmickAdapter::FromSwitchButton(*stage, 0);
+            check(btn.rect.x == button.x && btn.rect.y == button.y, "switch button position");
+            if (GimmickFactory::AddToStage(a,*second, &btn.rect)) {
+                auto b = GimmickAdapter::FromSwitchPlatform(*second, 0);
+                check(equal(a,b), "SWITCH_PLATFORM canonical round trip");
+                check(equal(btn, GimmickAdapter::FromSwitchButton(*second, 0)), "SWITCH_BUTTON round trip");
+            } else check(false, "SWITCH_PLATFORM second Add");
+        } else check(false, "SWITCH_PLATFORM first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::EXIT_DOOR, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromExitDoor(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromExitDoor(*second, 0);
+                check(equal(a,b), "EXIT_DOOR canonical round trip");
+                
+            } else check(false, "EXIT_DOOR second Add");
+        } else check(false, "EXIT_DOOR first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::WARP_HOLE, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromWarpHole(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromWarpHole(*second, 0);
+                check(equal(a,b), "WARP_HOLE canonical round trip");
+                
+            } else check(false, "WARP_HOLE second Add");
+        } else check(false, "WARP_HOLE first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::LAYER_DOOR, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromLayerDoor(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromLayerDoor(*second, 0);
+                check(equal(a,b), "LAYER_DOOR canonical round trip");
+                
+            } else check(false, "LAYER_DOOR second Add");
+        } else check(false, "LAYER_DOOR first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::ELEVATOR, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromElevator(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromElevator(*second, 0);
+                check(equal(a,b), "ELEVATOR canonical round trip");
+                
+            } else check(false, "ELEVATOR second Add");
+        } else check(false, "ELEVATOR first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::SPRING, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromSpring(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromSpring(*second, 0);
+                check(equal(a,b), "SPRING canonical round trip");
+                
+            } else check(false, "SPRING second Add");
+        } else check(false, "SPRING first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::OJISAN_PUNCH_AREA, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromOjisanPunchArea(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromOjisanPunchArea(*second, 0);
+                check(equal(a,b), "OJISAN_PUNCH_AREA canonical round trip");
+                
+            } else check(false, "OJISAN_PUNCH_AREA second Add");
+        } else check(false, "OJISAN_PUNCH_AREA first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::DECOR_SPRITE, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromDecoSprite(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromDecoSprite(*second, 0);
+                check(equal(a,b), "DECOR_SPRITE canonical round trip");
+                
+            } else check(false, "DECOR_SPRITE second Add");
+        } else check(false, "DECOR_SPRITE first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::CRANE, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromCrane(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromCrane(*second, 0);
+                check(equal(a,b), "CRANE canonical round trip");
+                
+            } else check(false, "CRANE second Add");
+        } else check(false, "CRANE first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::SAVE_POINT, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromSavePoint(*stage, 0);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromSavePoint(*second, 0);
+                check(equal(a,b), "SAVE_POINT canonical round trip");
+                
+            } else check(false, "SAVE_POINT second Add");
+        } else check(false, "SAVE_POINT first Add");
+    }
+    {
+        PlacedObject input{EditorObjectType::RESPAWN, {100,200,80,80}};
+        InitDefaultParams(input);
+        if (GimmickFactory::AddToStage(input,*stage)) {
+            auto a = GimmickAdapter::FromRespawn(*stage);
+            if (GimmickFactory::AddToStage(a,*second)) {
+                auto b = GimmickAdapter::FromRespawn(*second);
+                check(equal(a,b), "RESPAWN canonical round trip");
+                
+            } else check(false, "RESPAWN second Add");
+        } else check(false, "RESPAWN first Add");
+    }
     StageEditor editor{};
     EditorImportFromStage(editor,*stage);
-    for (auto type : {EditorObjectType::TOUCH_BREAK_BLOCK, EditorObjectType::BOTTOM_BREAK_BLOCK, EditorObjectType::BREAKABLE_BLOCK, EditorObjectType::GRAVITY_BLOCK, EditorObjectType::ITEM_BLOCK, EditorObjectType::ICE_PLATFORM, EditorObjectType::MOVE_DOWN_PLATFORM, EditorObjectType::MAGNET, EditorObjectType::CLEAR_BLOCK, EditorObjectType::CLEAR_BLOCK_X, EditorObjectType::JUMP_PLATFORM, EditorObjectType::KNOCKBACK_WALL, EditorObjectType::CIRCLE_PLATFORM, EditorObjectType::MOVE_PLATFORM_X, EditorObjectType::MOVE_HAZARD, EditorObjectType::MOVE_HAZARD_EXT_Y, EditorObjectType::MOVE_DOWN_HAZARD_EXT_Y, EditorObjectType::MOVE_HAZARD_RIGHT_X, EditorObjectType::TRACKING_HAZARD, EditorObjectType::ROTATING_BALL, EditorObjectType::MOVE_ROTATING_BALL, EditorObjectType::ROLLING_BALL, EditorObjectType::FALLING_PLATFORM, EditorObjectType::UPRISING_PLATFORM, EditorObjectType::UP_DOWN_PLATFORM, EditorObjectType::FALLING_TEXT, EditorObjectType::COMMENT_BLOCK, EditorObjectType::DEATH_BLOCK, EditorObjectType::CURSOR_BOTTOM, EditorObjectType::SPIKE_BOUNCER, EditorObjectType::CRANE_LAUNCH_PAD, EditorObjectType::TEMP_FLOOR, EditorObjectType::TEMP_FLOOR_SWITCH, EditorObjectType::DECOR_ARROW, EditorObjectType::EVENT_CHANGER, EditorObjectType::DRAG_PIECE, EditorObjectType::SNAP_SLOT, EditorObjectType::DISTANCE_TRIGGER_PIECE}) {
+    for (auto type : {EditorObjectType::TOUCH_BREAK_BLOCK, EditorObjectType::BOTTOM_BREAK_BLOCK, EditorObjectType::BREAKABLE_BLOCK, EditorObjectType::GRAVITY_BLOCK, EditorObjectType::ITEM_BLOCK, EditorObjectType::ICE_PLATFORM, EditorObjectType::MOVE_DOWN_PLATFORM, EditorObjectType::MAGNET, EditorObjectType::CLEAR_BLOCK, EditorObjectType::CLEAR_BLOCK_X, EditorObjectType::JUMP_PLATFORM, EditorObjectType::KNOCKBACK_WALL, EditorObjectType::CIRCLE_PLATFORM, EditorObjectType::MOVE_PLATFORM_X, EditorObjectType::MOVE_HAZARD, EditorObjectType::MOVE_HAZARD_EXT_Y, EditorObjectType::MOVE_DOWN_HAZARD_EXT_Y, EditorObjectType::MOVE_HAZARD_RIGHT_X, EditorObjectType::TRACKING_HAZARD, EditorObjectType::ROTATING_BALL, EditorObjectType::MOVE_ROTATING_BALL, EditorObjectType::ROLLING_BALL, EditorObjectType::FALLING_PLATFORM, EditorObjectType::UPRISING_PLATFORM, EditorObjectType::UP_DOWN_PLATFORM, EditorObjectType::FALLING_TEXT, EditorObjectType::COMMENT_BLOCK, EditorObjectType::DEATH_BLOCK, EditorObjectType::CURSOR_BOTTOM, EditorObjectType::SPIKE_BOUNCER, EditorObjectType::CRANE_LAUNCH_PAD, EditorObjectType::TEMP_FLOOR, EditorObjectType::TEMP_FLOOR_SWITCH, EditorObjectType::DECOR_ARROW, EditorObjectType::EVENT_CHANGER, EditorObjectType::DRAG_PIECE, EditorObjectType::SNAP_SLOT, EditorObjectType::DISTANCE_TRIGGER_PIECE, EditorObjectType::PLATFORM, EditorObjectType::BACK_PLATFORM, EditorObjectType::HAZARD, EditorObjectType::MOVE_UP_PLATFORM, EditorObjectType::BATTERY_HUMAN, EditorObjectType::CURSOR_PLATFORM, EditorObjectType::SPLIT_PLATFORM, EditorObjectType::MOVEPLATFORMYXY, EditorObjectType::SWITCH_PLATFORM, EditorObjectType::EXIT_DOOR, EditorObjectType::WARP_HOLE, EditorObjectType::LAYER_DOOR, EditorObjectType::ELEVATOR, EditorObjectType::SPRING, EditorObjectType::OJISAN_PUNCH_AREA, EditorObjectType::DECOR_SPRITE, EditorObjectType::CRANE, EditorObjectType::SAVE_POINT, EditorObjectType::RESPAWN, EditorObjectType::SWITCH_BUTTON}) {
         int count=0;
         for (const auto& o : editor.objects) if (o.type == type) ++count;
         check(count==1,"import count");

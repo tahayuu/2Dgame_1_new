@@ -324,3 +324,154 @@ PlacedObject GimmickAdapter::ToPlacedObject(const DecorArrow& value) {
     o.params[0] = value.angleDeg;
     return o;
 }
+
+PlacedObject GimmickAdapter::FromPlatform(const Stage& s, int i) {
+    PlacedObject o{EditorObjectType::PLATFORM, s.platforms[i]};
+    InitDefaultParams(o);
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromBackPlatform(const Stage& s, int i) {
+    PlacedObject o{EditorObjectType::BACK_PLATFORM, s.backPlatforms[i]};
+    InitDefaultParams(o);
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromHazard(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::HAZARD, s.hazards[i] };
+    InitDefaultParams(o);
+    o.params[0] = static_cast<float>(s.hazardDisableSnapGroupIds[i]);
+    o.params[1] = static_cast<float>(s.hazardDisableSignalIds[i]);
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromMoveUpPlatform(const Stage& s, int i) {
+    PlacedObject o{EditorObjectType::MOVE_UP_PLATFORM, s.moveUpplatformsInit[i].rect};
+    InitDefaultParams(o);
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromBatteryHuman(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::BATTERY_HUMAN,s.batteryHumansInit[i].rect };
+    o.params[0] = s.batteryHumansInit[i].BatteryVelocity.x;
+    o.params[1] = s.batteryHumansInit[i].BatteryVelocity.y;
+    o.params[2] = s.batteryHumansInit[i].delay;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromCursorPlatform(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::CURSOR_PLATFORM,s.cursorplatformsInit[i].rect };
+    o.params[0] = s.cursorplatformsInit[i].followSpeed; o.params[1] = s.cursorplatformsInit[i].maxDistance;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromSplitPlatform(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::SPLIT_PLATFORM,s.splitplatformsInit[i].base };
+    o.params[0] = s.splitplatformsInit[i].maxGap; o.params[1] = s.splitplatformsInit[i].splitSpeed;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromMovePlatformYXY(const Stage& s, int i) {
+    const auto& m = s.movePlatformsYXYInit[i];
+    PlacedObject o = { EditorObjectType::MOVEPLATFORMYXY, m.rect };
+    o.params[0] = m.moveSpeedY1;
+    o.params[1] = m.moveDistanceY1;
+    o.params[2] = m.moveDistanceX2;
+    o.params[3] = m.moveDistanceY3;
+    o.params[4] = m.delay;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromSwitchPlatform(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::SWITCH_PLATFORM, s.switchplatformsInit[i].rect };
+    o.params[0] = s.switchplatformsInit[i].speed.x;
+    o.params[1] = s.switchplatformsInit[i].speed.y;
+    o.params[2] = s.switchplatformsInit[i].MaX;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromExitDoor(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::EXIT_DOOR,s.exitDoors[i].rect };
+    o.params[0] = (float)s.exitDoors[i].targetStage; return o;
+}
+
+PlacedObject GimmickAdapter::FromWarpHole(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::WARP_HOLE, s.warps[i].rect };
+    o.params[0] = s.warps[i].place.x;
+    o.params[1] = s.warps[i].place.y;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromLayerDoor(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::LAYER_DOOR,s.layerDoors[i].frontRect };
+    InitDefaultParams(o); return o;
+}
+
+PlacedObject GimmickAdapter::FromElevator(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::ELEVATOR, s.elevatorsInit[i].rect };
+    o.params[0] = s.elevatorsInit[i].speed;
+    o.params[1] = s.elevatorsInit[i].rect.y - s.elevatorsInit[i].upperY;  // rangeUp
+    o.params[2] = s.elevatorsInit[i].lowerY - s.elevatorsInit[i].rect.y;  // rangeDown
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromSpring(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::SPRING, s.springsInit[i].rect };
+    o.params[0] = s.springsInit[i].bounceVelocity.x;
+    o.params[1] = s.springsInit[i].bounceVelocity.y;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromOjisanPunchArea(const Stage& s, int i) {
+    PlacedObject o = { EditorObjectType::OJISAN_PUNCH_AREA, s.ojisanPunchAreas[i] };
+    InitDefaultParams(o);
+    o.params[0] = s.ojisanPunchDrawFront[i] ? 1.0f : 0.0f;
+    o.params[1] =
+    (s.ojisanPunchApproachDuration[i] > 0.0f)
+    ? s.ojisanPunchApproachDuration[i]
+    : 0.85f;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromDecoSprite(const Stage& s, int i) {
+    PlacedObject o;
+    o.type = EditorObjectType::DECOR_SPRITE;
+    o.rect = s.decoSpritesInit[i].rect;
+    InitDefaultParams(o);
+    o.params[1] = s.decoSpritesInit[i].drawFront ? 1.0f : 0.0f;// drawFront を params[1] に保存
+    o.params[0] = static_cast<float>(s.decoSpritesInit[i].eventId); // eventId を params[0] に保存
+    o.spriteId = s.decoSpritesInit[i].spriteId;
+    o.rotation = s.decoSpritesInit[i].rotation;
+    o.flipX = s.decoSpritesInit[i].flipX;
+    o.flipY = s.decoSpritesInit[i].flipY;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromCrane(const Stage& s, int i) {
+    const auto& cr = s.cranesInit[i];
+    PlacedObject o{EditorObjectType::CRANE, cr.bodyRect};
+    o.params[0] = cr.maxArmLength;
+    o.params[1] = cr.detectRangeX;
+    o.params[2] = cr.carrySpeedX;
+    o.params[3] = static_cast<float>(cr.carryDir);
+    o.params[4] = cr.carryDist;
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromSavePoint(const Stage& s, int i) {
+    PlacedObject o{EditorObjectType::SAVE_POINT, s.savePointsInit[i].rect};
+    InitDefaultParams(o);
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromSwitchButton(const Stage& s, int i) {
+    PlacedObject o{EditorObjectType::SWITCH_BUTTON, s.switchplatformsInit[i].SwitchRect};
+    InitDefaultParams(o);
+    return o;
+}
+
+PlacedObject GimmickAdapter::FromRespawn(const Stage& s) {
+    PlacedObject o{EditorObjectType::RESPAWN, {s.respawnPoint.x, s.respawnPoint.y, 60.0f, 70.0f}};
+    InitDefaultParams(o);
+    return o;
+}

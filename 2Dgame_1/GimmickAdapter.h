@@ -1,5 +1,6 @@
 #pragma once
 struct PlacedObject;
+struct Stage;
 struct Rectangle;
 struct TouchBreakBlock;
 struct BottomBreakBlock;
@@ -79,4 +80,26 @@ public:
     static PlacedObject ToPlacedObject(const TempFloor& value);
     static PlacedObject ToPlacedObject(const TempFloorSwitch& value);
     static PlacedObject ToPlacedObject(const DecorArrow& value);
+
+    // Legacy arrays and stage-level placement data.
+    static PlacedObject FromPlatform(const Stage& s, int i);
+    static PlacedObject FromBackPlatform(const Stage& s, int i);
+    static PlacedObject FromHazard(const Stage& s, int i);
+    static PlacedObject FromMoveUpPlatform(const Stage& s, int i);
+    static PlacedObject FromBatteryHuman(const Stage& s, int i);
+    static PlacedObject FromCursorPlatform(const Stage& s, int i);
+    static PlacedObject FromSplitPlatform(const Stage& s, int i);
+    static PlacedObject FromMovePlatformYXY(const Stage& s, int i);
+    static PlacedObject FromSwitchPlatform(const Stage& s, int i);
+    static PlacedObject FromExitDoor(const Stage& s, int i);
+    static PlacedObject FromWarpHole(const Stage& s, int i);
+    static PlacedObject FromLayerDoor(const Stage& s, int i);
+    static PlacedObject FromElevator(const Stage& s, int i);
+    static PlacedObject FromSpring(const Stage& s, int i);
+    static PlacedObject FromOjisanPunchArea(const Stage& s, int i);
+    static PlacedObject FromDecoSprite(const Stage& s, int i);
+    static PlacedObject FromCrane(const Stage& s, int i);
+    static PlacedObject FromSavePoint(const Stage& s, int i);
+    static PlacedObject FromSwitchButton(const Stage& s, int i);
+    static PlacedObject FromRespawn(const Stage& s);
 };
