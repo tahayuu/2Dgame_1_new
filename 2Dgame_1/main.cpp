@@ -17,6 +17,7 @@
 #include "GameEvents.h"
 #include "OjisanDialog.h"
 #include "StageEditor.h"
+#include "GimmickRoundTripTests.h"
 #include "CameraController.h"  
 #include "AudioManager.h"
 #include "GameState.h"
@@ -34,7 +35,8 @@
 // ・各サブシステム（Stage/Player/Editor/Audio/Title）を接続するハブ。
 // ================================================================
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "--test-gimmicks") return RunGimmickRoundTripTests();
 
 	// 目的: 実行時の全システムを初期化し、シーン遷移ループを駆動する。
 	GameState gameState = GameState::START;

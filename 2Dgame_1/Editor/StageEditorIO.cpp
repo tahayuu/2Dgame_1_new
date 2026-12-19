@@ -415,55 +415,45 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         }
 
     for (std::size_t i = 0; i < s.touchBreakBlocks.Size(); ++i) {
-        const auto& block = s.touchBreakBlocks.Get(i);
+        const auto& block = s.touchBreakBlocks.GetInitial(i);
         PlacedObject object = GimmickAdapter::ToPlacedObject(block);
         ed.objects.push_back(object);
     }
     for (std::size_t i = 0; i < s.bottomBreakBlocks.Size(); ++i) {
-        const auto& block = s.bottomBreakBlocks.Get(i);
+        const auto& block = s.bottomBreakBlocks.GetInitial(i);
         PlacedObject object = GimmickAdapter::ToPlacedObject(block);
         ed.objects.push_back(object);
     }
 
     for (std::size_t i = 0; i < s.breakableBlocks.Size(); ++i) {
-        const auto& block = s.breakableBlocks.Get(i);
+        const auto& block = s.breakableBlocks.GetInitial(i);
         PlacedObject object = GimmickAdapter::ToPlacedObject(block);
         ed.objects.push_back(object);
     }
 
-    IMPORT_RECT_P(ELEVATOR, s.elevators, s.elevatorCount)
         for (std::size_t i = 0; i < s.gravityBlocks.Size(); ++i) {
-            const auto& block = s.gravityBlocks.Get(i);
+            const auto& block = s.gravityBlocks.GetInitial(i);
             PlacedObject object = GimmickAdapter::ToPlacedObject(block);
             ed.objects.push_back(object);
         }
 
 
         for (std::size_t i = 0; i < s.itemBlocks.Size(); ++i) {
-            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.itemBlocks.Get(i)));
+            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.itemBlocks.GetInitial(i)));
         }
 
         for (std::size_t i = 0; i < s.moveDownPlatforms.Size(); ++i) {
-            const auto& moveDown = s.moveDownPlatforms.Get(i);
-            PlacedObject o = { EditorObjectType::MOVE_DOWN_PLATFORM,s.moveDownPlatforms.Get(i).rect };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
+            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.moveDownPlatforms.GetInitial(i)));
         }
         IMPORT_RECT_P(MOVE_UP_PLATFORM, s.moveUpPlatforms, s.moveUpPlatformCount)
         for (std::size_t i = 0; i < s.clearBlocks.Size(); ++i) {
-            PlacedObject o = { EditorObjectType::CLEAR_BLOCK, s.clearBlocks.Get(i).rect };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
+            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.clearBlocks.GetInitial(i)));
         }
         for (std::size_t i = 0; i < s.clearBlocksX.Size(); ++i) {
-            PlacedObject o = { EditorObjectType::CLEAR_BLOCK_X, s.clearBlocksX.Get(i).rect };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
+            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.clearBlocksX.GetInitial(i)));
         }
         for (std::size_t i = 0; i < s.deathBlocks.Size(); ++i) {
-            PlacedObject o = { EditorObjectType::DEATH_BLOCK, s.deathBlocks.Get(i) };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
+            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.deathBlocks.GetInitial(i)));
         }
 
         // おじさんパンチは描画順パラメータ付きなので個別に復元する。
@@ -481,25 +471,14 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
 
         // 以下、パラメータ付きのオブジェクトは個別に処理
         for (std::size_t i = 0; i < s.spikeBouncers.Size(); ++i) {
-            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.spikeBouncers.Get(i)));
+            ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.spikeBouncers.GetInitial(i)));
         }
-    for (std::size_t i = 0; i < s.icePlatforms.Size(); i++) {
-        const auto& ice = s.icePlatforms.Get(i);
-        PlacedObject o = { EditorObjectType::ICE_PLATFORM,ice.rect };
-
-        o.params[0] = ice.friction; o.params[1] = ice.iceAccel;
-        o.params[2] = ice.maxSlideSpeed; ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.icePlatforms.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.icePlatforms.GetInitial(i)));
     }
 
-    for (int i = 0; i < s.jumpPlatfroms.Size(); i++) {
-        PlacedObject o = { EditorObjectType::JUMP_PLATFORM,s.jumpPlatfroms.Get(i).rect };
-        o.params[0] = s.jumpPlatfroms.Get(i).jumpVelocity.x;
-        o.params[1] = s.jumpPlatfroms.Get(i).jumpVelocity.y;
-        o.params[2] = s.jumpPlatfroms.Get(i).stopTimer;
-        o.params[3] = s.jumpPlatfroms.Get(i).delay;
-        o.params[4] = s.jumpPlatfroms.Get(i).withdraw;
-        o.params[5] = s.jumpPlatfroms.Get(i).jumpSpeed;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.jumpPlatfroms.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.jumpPlatfroms.GetInitial(i)));
     }
     for (int i = 0; i < s.batteryHumanCount; i++) {
         PlacedObject o = { EditorObjectType::BATTERY_HUMAN,s.batteryHumans[i].rect };
@@ -513,57 +492,29 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         o.params[0] = s.cursorPlatforms[i].followSpeed; o.params[1] = s.cursorPlatforms[i].maxDistance;
         ed.objects.push_back(o);
     }
-    for (std::size_t i = 0; i < s.magnets.Size(); i++) {
-        const auto& m = s.magnets.Get(i);
-        PlacedObject o = { EditorObjectType::MAGNET, m.rect };
-        o.params[0] = m.Force; o.params[1] = m.maxDistance;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.magnets.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.magnets.GetInitial(i)));
     }
-    for (int i = 0; i < s.knockBackWalls.Size(); i++) {
-        PlacedObject o = { EditorObjectType::KNOCKBACK_WALL,s.knockBackWalls.Get(i).rect };
-        o.params[0] = s.knockBackWalls.Get(i).knockBackVelocity.x;
-        o.params[1] = s.knockBackWalls.Get(i).knockBackVelocity.y;
-        o.params[2] = s.knockBackWalls.Get(i).withdraw;
-        o.params[3] = s.knockBackWalls.Get(i).delay;
-        o.params[4] = s.knockBackWalls.Get(i).limitStop;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.knockBackWalls.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.knockBackWalls.GetInitial(i)));
     }
-    for (std::size_t i = 0; i < s.cursorBottoms.Size(); i++) {
-        const auto& cb = s.cursorBottoms.Get(i);
-        PlacedObject o = { EditorObjectType::CURSOR_BOTTOM, cb.rect };
-        o.params[0] = (float)cb.targetRollingBall;
-        o.params[1] = cb.oneShot ? 1.0f : 0.0f;
-        o.params[2] = cb.maxDistance;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.cursorBottoms.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.cursorBottoms.GetInitial(i)));
     }
-    for (std::size_t i = 0; i < s.spikeBouncers.Size(); i++) {
-        const auto& sb = s.spikeBouncers.Get(i);
-        PlacedObject o = { EditorObjectType::SPIKE_BOUNCER, sb.rect };
-        o.params[0] = sb.bounceVelosity.x;
-        o.params[1] = sb.bounceVelosity.y;
-        ed.objects.push_back(o);
-    }
+
     for (int i = 0; i < s.splitPlatformCount; i++) {
         PlacedObject o = { EditorObjectType::SPLIT_PLATFORM,s.splitPlatforms[i].base };
         o.params[0] = s.splitPlatforms[i].maxGap; o.params[1] = s.splitPlatforms[i].splitSpeed;
         ed.objects.push_back(o);
     }
-    for (std::size_t i = 0; i < s.circlePlatforms.Size(); i++) {
-		const auto& cp = s.circlePlatforms.Get(i);
-		float al = cp.armLength;
-
-		PlacedObject o = { EditorObjectType::CIRCLE_PLATFORM, { cp.center.x - al, cp.center.y - al, al * 2, al * 2 } };
-		o.params[0] = cp.radius;
-		o.params[1] = cp.angleSpeed;
-		ed.objects.push_back(o);
-	}
-    for (std::size_t i = 0; i < s.movePlatformsX.Size(); ++i) {
-        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.movePlatformsX.Get(i)));
+    for (std::size_t i = 0; i < s.circlePlatforms.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.circlePlatforms.GetInitial(i)));
     }
-    for (int i = 0; i < s.moveHazards.Size(); i++) {
-        PlacedObject o = { EditorObjectType::MOVE_HAZARD,s.moveHazards.Get(i).rect };
-        o.params[0] = s.moveHazards.Get(i).raiseHeight; o.params[1] = s.moveHazards.Get(i).moveSpeed;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.movePlatformsX.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.movePlatformsX.GetInitial(i)));
+    }
+    for (std::size_t i = 0; i < s.moveHazards.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.moveHazards.GetInitial(i)));
     }
     for (int i = 0; i < s.movePlatformCountYXY; i++) {
         auto& m = s.movePlatformsYXY[i];
@@ -576,70 +527,38 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         ed.objects.push_back(o);
     }
     // ★ MOVE_HAZARD_EXT_Y: dir を params[2] に保存
-    for (int i = 0; i < s.moveHazardsExtY.Size(); i++) {
-        PlacedObject o = { EditorObjectType::MOVE_HAZARD_EXT_Y, s.moveHazardsExtY.Get(i).rect };
-        o.params[0] = s.moveHazardsExtY.Get(i).raiseHeight;
-        o.params[1] = s.moveHazardsExtY.Get(i).moveSpeed;
-        o.params[2] = (float)s.moveHazardsExtY.Get(i).dir; // 1=上向き, -1=下向き
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.moveHazardsExtY.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.moveHazardsExtY.GetInitial(i)));
     }
-    for (int i = 0; i < s.moveDownHazardsExtY.Size(); i++) {
-        PlacedObject o = { EditorObjectType::MOVE_DOWN_HAZARD_EXT_Y,s.moveDownHazardsExtY.Get(i).rect };
-        o.params[0] = s.moveDownHazardsExtY.Get(i).raiseHeight;
-        o.params[1] = s.moveDownHazardsExtY.Get(i).moveSpeed;
-        o.params[2] = s.moveDownHazardsExtY.Get(i).tolelance;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.moveDownHazardsExtY.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.moveDownHazardsExtY.GetInitial(i)));
     }
-    for (int i = 0; i < s.moveHazardsRight.Size(); i++) {
-        PlacedObject o = { EditorObjectType::MOVE_HAZARD_RIGHT_X,s.moveHazardsRight.Get(i).rect };
-        o.params[0] = s.moveHazardsRight.Get(i).raiseWidth; o.params[1] = s.moveHazardsRight.Get(i).moveSpeed;
-        o.params[2] = s.moveHazardsRight.Get(i).delay;
-        o.params[3] = (float)s.moveHazardsRight.Get(i).dir;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.moveHazardsRight.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.moveHazardsRight.GetInitial(i)));
     }
     // moveHazardsExtX は廃止済み（moveHazardsRight に統合）。旧データは書き出さない。
     for (std::size_t i = 0; i < s.trackingHazards.Size(); ++i) {
-        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.trackingHazards.Get(i)));
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.trackingHazards.GetInitial(i)));
     }
     // ★ ROTATING_BALL: armLen を params[2] から適用
     for (std::size_t i = 0; i < s.rotatingBalls.Size(); ++i) {
-        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.rotatingBalls.Get(i)));
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.rotatingBalls.GetInitial(i)));
     }
     // ★ MOVE_ROTATING_BALL: armLength を params[4] に保存
-    for (int i = 0; i < s.moveRotatingBalls.Size(); i++) {
-        auto& b = s.moveRotatingBalls.Get(i);
-        PlacedObject o = { EditorObjectType::MOVE_ROTATING_BALL,
-            { b.center.x - b.armLength, b.center.y - b.armLength, b.armLength * 2, b.armLength * 2 } };
-        o.params[0] = b.radius;
-        o.params[1] = b.angularSpeed;
-        o.params[2] = b.gravity;
-        o.params[3] = b.reverse ? 1.0f : 0.0f;
-        o.params[4] = b.armLength; // ★
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.moveRotatingBalls.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.moveRotatingBalls.GetInitial(i)));
     }
-    for (int i = 0; i < s.rollingBalls.Size(); i++) {
-        float r = s.rollingBalls.Get(i).radius > 0 ? s.rollingBalls.Get(i).radius : 15.0f;
-        PlacedObject o = { EditorObjectType::ROLLING_BALL,
-            { s.rollingBalls.Get(i).center.x - r, s.rollingBalls.Get(i).center.y - r, r * 2, r * 2 } };
-        o.params[0] = r;
-        o.params[1] = s.rollingBalls.Get(i).rollSpeed;
-        o.params[2] = s.rollingBalls.Get(i).rollDerection;
-        o.params[3] = s.rollingBalls.Get(i).waitForCursorClick ? 1.0f : 0.0f; // ★
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.rollingBalls.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.rollingBalls.GetInitial(i)));
     }
     for (std::size_t i = 0; i < s.fallingPlatforms.Size(); ++i) {
-        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.fallingPlatforms.Get(i)));
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.fallingPlatforms.GetInitial(i)));
     }
-    for (int i = 0; i < s.upRisingPlatforms.Size(); i++) {
-        PlacedObject o = { EditorObjectType::UPRISING_PLATFORM,s.upRisingPlatforms.Get(i).rect };
-        o.params[0] = s.upRisingPlatforms.Get(i).riseDelay; o.params[1] = s.upRisingPlatforms.Get(i).riseSpeed;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.upRisingPlatforms.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.upRisingPlatforms.GetInitial(i)));
     }
-    for (int i = 0; i < s.upDouwnPlatforms.Size(); i++) {
-        PlacedObject o = { EditorObjectType::UP_DOWN_PLATFORM,s.upDouwnPlatforms.Get(i).rect };
-        o.params[0] = s.upDouwnPlatforms.Get(i).riseHeight; o.params[1] = s.upDouwnPlatforms.Get(i).riseSpeed;
-        o.params[2] = s.upDouwnPlatforms.Get(i).fallSpeed;  o.params[3] = s.upDouwnPlatforms.Get(i).stopTimer;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.upDouwnPlatforms.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.upDouwnPlatforms.GetInitial(i)));
     }
     // SWITCH_PLATFORM: 移動床 + 対応するボタンをセットでインポート
     for (int i = 0; i < s.switchPlatformCount; i++) {
@@ -654,14 +573,8 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         InitDefaultParams(btn);
         ed.objects.push_back(btn);
     }
-    for (std::size_t i = 0; i < s.fallingTexts.Size(); i++) {
-        const auto& ft = s.fallingTexts.Get(i);
-        PlacedObject o = { EditorObjectType::FALLING_TEXT, ft.rect };
-        o.params[0] = ft.fallDelay;
-        o.params[1] = ft.gravity;
-        o.params[2] = ft.tolerance;
-        o.params[3] = (float)ft.fontSize;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.fallingTexts.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.fallingTexts.GetInitial(i)));
     }
     for (int i = 0; i < s.exitDoorCount; i++) {
         PlacedObject o = { EditorObjectType::EXIT_DOOR,s.exitDoors[i].rect };
@@ -701,24 +614,14 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         ed.objects.push_back(o);
     }
     // TEMP_FLOOR と TEMP_FLOアーSWITCH を復元
-    for (std::size_t i = 0; i < s.tempFloors.Size(); i++) {
-        const auto& floor = s.tempFloors.Get(i);
-        PlacedObject o = { EditorObjectType::TEMP_FLOOR, floor.rect };
-        o.params[0] = floor.showSec;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.tempFloors.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.tempFloors.GetInitial(i)));
     }
-    for (std::size_t i = 0; i < s.tempFloorSwitches.Size(); i++) {
-        const auto& sw = s.tempFloorSwitches.Get(i);
-        PlacedObject o = { EditorObjectType::TEMP_FLOOR_SWITCH, sw.rect };
-        o.params[0] = (float)sw.targetFloor;
-        o.params[1] = sw.oneShot ? 1.0f : 0.0f;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.tempFloorSwitches.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.tempFloorSwitches.GetInitial(i)));
     }
-    for (std::size_t i = 0; i < s.decorArrows.Size(); i++) {
-        const auto& arrow = s.decorArrows.Get(i);
-        PlacedObject o = { EditorObjectType::DECOR_ARROW, arrow.rect };
-        o.params[0] = arrow.angleDeg;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.decorArrows.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.decorArrows.GetInitial(i)));
     }
     for (int i = 0; i < s.decoSpriteCount; i++) {
         PlacedObject o;
@@ -736,7 +639,7 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
     }
 
     for (std::size_t i = 0; i < s.eventChangers.Size(); ++i) {
-        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.eventChangers.Get(i)));
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.eventChangers.GetInitial(i)));
     }
 
     for (std::size_t i = 0; i < s.dragPieces.Size(); ++i) {
@@ -750,6 +653,14 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
 
     for (std::size_t i = 0; i < s.distanceTriggerPieces.Size(); ++i) {
         ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.distanceTriggerPieces.GetInitial(i)));
+    }
+
+    for (std::size_t i = 0; i < s.commentBlocks.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.commentBlocks.GetInitial(i)));
+    }
+
+    for (std::size_t i = 0; i < s.craneLaunchPads.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.craneLaunchPads.GetInitial(i)));
     }
 
     // ================================================================
