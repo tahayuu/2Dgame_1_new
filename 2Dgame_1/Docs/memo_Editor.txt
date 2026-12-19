@@ -37,11 +37,11 @@ vectorは「可変長の配列」で、push_back(末尾追加)・erase(途中削
 保存・読込・プレイテストの流れ
 •	保存 : Ctrl + S → EditorSaveJSON(確認用)とEditorSaveCSV(標準形式、p0~p5・テキスト・見た目情報も含む)。
 •	読込 : Ctrl + L → EditorLoadCSV。古いCSV(見た目列なし)も読める後方互換あり。
-•	プレイテスト : main.cppでCキー押下時、EditorSaveCSV→EditorExportToStage→StageReset等でプレイヤー・敵・アイテムを初期化→gameState = GameState::PLAYINGに切替。
+•	プレイテスト : main.cppでV / F1による切り替え時、EditorExportToStage→StageReset等でプレイヤー・敵・アイテムを初期化→gameState = GameState::PLAYINGに切替。
 
 重要な構造体・enum・関数一覧
 種類	名前	場所
-enum class	EditorObjectType	StageEditor.h(ギミック種別、55種)
+enum class	EditorObjectType	StageEditor.h(ギミック種別（列挙値と変換対応数は別）)
 	struct	PlacedObject	StageEditor.h(配置1件分のデータ)
 	 struct	PlacedEnemy	StageEditor.h(敵配置データ)
 	 struct	StageEditor	StageEditor.h(エディタ全状態)
@@ -51,3 +51,6 @@ enum class	EditorObjectType	StageEditor.h(ギミック種別、55種)
 	 関数	EditorDraw / EditorDrawUI	StageEditorDraw.cpp
 	 関数	EditorExportToStage / EditorImportFromStage	StageEditorIO.cpp
 	 関数	EditorSaveCSV / EditorLoadCSV	StageEditorIO.cpp
+
+【2026年12月19日追記】
+生成処理はGimmickFactory、逆変換はGimmickAdapterへ分離（57種類＋連動ボタンの復元）。StageEditorIOは入出力・データ連携を担当する。GetInitialや初期配列から配置設定を復元する。新規ギミックではTYPE_PARAMS、Factory、Adapter、Import登録、CSV互換性、往復テストを確認する。Ctrl+Sは保存、V / F1はテストプレイ切り替え。詳細はmemo.txt第24章。

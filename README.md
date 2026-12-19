@@ -69,9 +69,11 @@ flowchart TD
     B -->|保存| C["CSV"]
     B -->|保存| J["JSON（出力のみ）"]
     C -->|読み込み| B
-    B -->|EditorExportToStage| D["Stage / EnemyManager"]
+    B -->|EditorExportToStage| F["GimmickFactory"]
+    F --> D["Stage / EnemyManager"]
     D --> E["更新・当たり判定・描画"]
-    D -->|EditorImportFromStage| A
+    D --> G["GimmickAdapter"]
+    G -->|EditorImportFromStage| A
 ```
 
 この仕組みにより、既存ギミックの配置や設定値は再ビルドせずに調整できます。新しい種類の挙動を追加するときはC++側の実装が必要です。
@@ -145,13 +147,38 @@ classDiagram
 | リセット・クリアを個別に呼び出す | IGimmickGroup 経由で一括処理 |
 | 配列に直接アクセス | Get / GetInitial を使って参照 |
 
-現在は36グループを一括クリアの対象として登録し、そのうち24グループを StageReset の共通リセット処理に登録しています。危険物などの一部は別のリセット処理で管理しています。未移行のギミックも残っているため、既存挙動を確認しながら段階的に進めています。
+現在は39グループを一括クリアの対象として登録し、そのうち24グループを StageReset の共通リセット処理に登録しています。危険物などの一部は別のリセット処理で管理しています。未移行のギミックも残っているため、既存挙動を確認しながら段階的に進めています。
 
 さらに、ギミック固有の処理をそれぞれの型へ移すために、壊れるブロック用の `IBreakable`、移動床用の `IMovingPlatform`、危険物用の `IHazard` を導入しています。
 
 主なコード：[GimmickGroup.h](2Dgame_1/Stage/GimmickGroup.h) / [IGimmickGroup.h](2Dgame_1/IGimmickGroup.h) / [Stage.cpp](2Dgame_1/Stage/Stage.cpp) / [GameObjects.h](2Dgame_1/Stage/GameObjects.h)
 
-### 4. ギミックの挙動と見た目を分離
+### 4. ギミックの生成・逆変換の責務分離
+
+ギミックの増加に伴い、StageEditorIOに集中していた生成・設定復元処理を分離しました。
+
+| クラス | 責務 |
+| --- | --- |
+| StageEditorIO | ファイル入出力・データ連携・スイッチの対応付け |
+| GimmickFactory | PlacedObjectからギミックを生成・登録 |
+| GimmickAdapter | ギミックからPlacedObjectを復元 |
+| GimmickGroup | 型別の容量・個数・初期状態の管理 |
+
+生成・逆変換は57種類に対応し、連動するSwitchButtonの復元も実装しています。旧配列の変換も分離しましたが、全種類をGimmickGroup化したわけではありません。
+
+```cpp
+GimmickFactory::AddToStage(o, stage);
+ed.objects.push_back(
+    GimmickAdapter::ToPlacedObject(s.touchBreakBlocks.GetInitial(i)));
+```
+
+通常の生成用switchをFactoryへ集約し、逆変換にはオーバーロードと関数テンプレートを活用しました。初期状態を参照することで、テストプレイ中の状態変化が配置データへ混入することを防ぎやすくしています。SpikeBouncerとElevatorの二重登録も修正しました。
+
+StageEditorIO.cppの物理行数は1018行から634行へ減少（384行、約37.7%）。比較対象は6d3ef3eと421e71bで、空行・コメントを含みます。別ファイルへの処理移動を含むため、全体のコード量や処理時間の削減率ではありません。
+
+主なコード：[GimmickFactory.cpp](2Dgame_1/GimmickFactory.cpp) / [GimmickAdapter.cpp](2Dgame_1/GimmickAdapter.cpp)
+
+### 5. ギミックの挙動と見た目を分離
 
 `EditorObjectType` は当たり判定や挙動、`SpriteId` は描画する画像を表します。
 
@@ -159,7 +186,7 @@ classDiagram
 
 主なコード：[SpriteDatabase.h](2Dgame_1/Texture/SpriteDatabase.h) / [StageEditor.h](2Dgame_1/Editor/StageEditor.h)
 
-### 5. 当たり判定と敵の管理
+### 6. 当たり判定と敵の管理
 
 プレイヤーの衝突解決をX軸・Y軸に分け、前フレームの位置などを使って、床への着地と側面への接触を判別しています。高速で転がる鉄球のすり抜け対策には swept 判定を導入しました。
 
@@ -174,7 +201,7 @@ classDiagram
 
 主なコード：[StageCollision.cpp](2Dgame_1/Player/StageCollision.cpp) / [Enemy.h](2Dgame_1/Enemy/Enemy.h) / [EnemyManager.h](2Dgame_1/Enemy/EnemyManager.h)
 
-### 6. ギミック同士の連動
+### 7. ギミック同士の連動
 
 ドラッグできるパーツとスナップ位置を使ったパズル、初期位置からの距離に応じて発動する仕組みを実装しています。
 
@@ -264,6 +291,9 @@ type,typeId,x,y,w,h,p0,p1,p2,p3,p4,p5,text,spriteId,rotation,flipX,flipY
 ├─ 2Dgame_1.slnx
 └─ 2Dgame_1/
    ├─ main.cpp       # 初期化・ゲームループ・状態遷移
+   ├─ GimmickFactory.h / .cpp # 生成
+   ├─ GimmickAdapter.h / .cpp # 逆変換
+   ├─ GimmickRoundTripTests.h # 往復変換テスト
    ├─ Player/        # 入力・プレイヤー・衝突解決
    ├─ Stage/         # ステージ・ギミック管理・更新・描画
    ├─ StageInit/     # 固定ステージ初期化
@@ -290,10 +320,17 @@ cl /nologo /EHsc /std:c++20 /utf-8 /I2Dgame_1 2Dgame_1/tests/test_gimmick_group.
 .\test_gimmick_group.exe
 ```
 
+### 往復変換テスト
+
+[GimmickRoundTripTests.h](2Dgame_1/GimmickRoundTripTests.h) に57種類の正規化後の往復変換テストと登録件数の検証を実装しています。Visual Studioのデバッグ用コマンド引数に `--test-gimmicks` を指定して実行します。成功時の出力は `Round trip failures: 0` です。通常起動時は引数を外してください。
+
+2026年12月19日：開発者によるビルド・ゲーム動作確認は完了。自動テストの実行結果は未記録です。
+
 現在取り組んでいること・今後改善したいこと：
 
 - 未移行ギミックの管理方法を整理する
-- 長くなったエディタのデータ変換処理を分割し、新規ギミック追加時の修正箇所を減らす
+- StageEditorIOの反復処理の共通化、Factory内部の整理、逆変換の範囲チェック
+- CommentBlockの辞書参照キーの保持と変換テストの境界値拡充
 - CSVの不正入力・容量超過・旧形式との互換性に対するテストを増やす
 - 衝突判定やギミック連動の回帰テスト、自動ビルドを整備する
 - フレーム時間などを計測し、設計変更の効果を確認する

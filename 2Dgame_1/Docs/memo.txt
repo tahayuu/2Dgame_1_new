@@ -1265,7 +1265,7 @@ if (FileExists(csvPath.c_str()) &&
 
 つまり現在は、C++側の初期化と、CSVからの配置データ読み込みを組み合わせた構成。
 
-また、エディタでは `C` キーで保存してプレイテストへ移れる。
+以前は `C` キーで保存してプレイテストへ移る仕様だった。現在は Ctrl+S で保存、V / F1 で切り替える（別操作）。
 
 ```cpp
 EditorSaveCSV(stageEditor, (stageEditor.savePath + ".csv").c_str());
@@ -1328,7 +1328,7 @@ int bottomBreakBlockCount = 0;
 ## GimmickGroup
 
 ```cpp
-template<typename T, int N>
+template<typename T, std::size_t N>
 class GimmickGroup {
     // ギミックの現在の状態、初期状態、個数を管理する
 };
@@ -1487,9 +1487,9 @@ if (!stage.playerInBattery) {
 void RebuildGimmickSignals(Stage& stage) {
     ClearGimmickSignals(stage);
 
-    for (int i = 0; i < stage.distanceTriggerPieceCount; i++) {
+    for (std::size_t i = 0; i < stage.distanceTriggerPieces.Size(); ++i) {
         const DistanceTriggerPiece& trigger =
-            stage.distanceTriggerPieces[i];
+            stage.distanceTriggerPieces.Get(i);
 
         if (!trigger.detached) continue;
         if (trigger.outputSignalId <= 0 ||
@@ -1601,7 +1601,7 @@ itemManager.RestorInitialItems();
 
 だから、今後は保存データのバージョン管理やパラメータのチェックも必要になる。
 
-また、今の `EditorExportToStage()` は種類ごとの `switch` が長い。
+当時の `EditorExportToStage()` は種類ごとの `switch` が長かった。2026年12月19日にFactoryへ移行済み（第24章参照）。
 
 データ駆動型にしたからといって、自動的にコードが短くなるわけではない。
 
@@ -1777,3 +1777,57 @@ tests/test_gimmick_group.cppにassertを用いた単体テストがある。
 
 今回確認できたのは、リセット・クリアの記述を共通化し、Stage側の処理を整理できたこと。
 コード全体の短さだけでなく、処理を変更する場所が分かりやすいか、仕様を変えずに修正できるかを重視したい。
+
+---
+
+# 24. ギミック変換の責務分離（2026年12月19日）
+
+GimmickGroupの一括クリア対象は39グループ、共通Reset対象は24グループ。旧配列は残っている。
+
+
+ギミックの増加に伴い、StageEditorIOに集中していた生成・設定復元処理を分離しました。
+
+| クラス | 責務 |
+| --- | --- |
+| StageEditorIO | ファイル入出力・データ連携・スイッチの対応付け |
+| GimmickFactory | PlacedObjectからギミックを生成・登録 |
+| GimmickAdapter | ギミックからPlacedObjectを復元 |
+| GimmickGroup | 型別の容量・個数・初期状態の管理 |
+
+生成・逆変換は57種類に対応し、連動するSwitchButtonの復元も実装しています。旧配列の変換も分離しましたが、全種類をGimmickGroup化したわけではありません。
+
+```cpp
+GimmickFactory::AddToStage(o, stage);
+ed.objects.push_back(
+    GimmickAdapter::ToPlacedObject(s.touchBreakBlocks.GetInitial(i)));
+```
+
+通常の生成用switchをFactoryへ集約し、逆変換にはオーバーロードと関数テンプレートを活用しました。初期状態を参照することで、テストプレイ中の状態変化が配置データへ混入することを防ぎやすくしています。SpikeBouncerとElevatorの二重登録も修正しました。
+
+StageEditorIO.cppの物理行数は1018行から634行へ減少（384行、約37.7%）。比較対象は6d3ef3eと421e71bで、空行・コメントを含みます。別ファイルへの処理移動を含むため、全体のコード量や処理時間の削減率ではありません。
+
+主なコード：[GimmickFactory.cpp](../GimmickFactory.cpp) / [GimmickAdapter.cpp](../GimmickAdapter.cpp)
+
+
+
+## 実装の要点
+
+FactoryのAddToStageは登録の成否をboolで返す。SwitchPlatformの連動ボタンはIO側で対応付け、Factoryに座標を渡す。AdapterはToPlacedObjectのオーバーロード、ConvertRectObjectの関数テンプレート、旧配列向けのFromElevator等の名前付き関数を使う。initializeDefaults引数は削除した。初期状態とランタイム状態を区別する。
+
+## 定量比較
+
+| 項目 | 6d3ef3e | 421e71b |
+| --- | ---: | ---: |
+| Factory生成対象 | 38 | 57 |
+| Adapter変換対象（連動ボタンを除く） | 14 | 57 |
+| StageEditorIO.cpp物理行数 | 1018 | 634 |
+
+比較：https://github.com/tahayuu/2Dgame_1_new/compare/6d3ef3e9901ccbadec4e4558d8f761b2e9205731...421e71b87b8b9b8666c3f57c6f1848280c36b9fc
+
+## テストと今後の課題
+
+GimmickRoundTripTests.hに57種類の正規化後の往復変換と登録件数の検証を実装。--test-gimmicksで実行する。最初の入力値の完全保持を保証するテストではない。開発者によるビルド・ゲーム動作確認は完了。自動テストの実行結果と性能計測は未記録。
+
+旧配列のGimmickGroup化、反復処理の共通化、逆変換の範囲チェック、CommentBlockの辞書参照キー保持、CSV境界値テストが今後の課題。
+
+新規ギミックでは型・挙動、Stage管理、更新・描画・衝突、EditorObjectType、TYPE_PARAMS、Factory、Adapter、Import呼び出し、テストを確認する。通常の生成用switchをIOへ再追加する必要はない。
