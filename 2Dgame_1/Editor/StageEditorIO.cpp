@@ -60,6 +60,49 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
         // ・この switch が Export の正本なので、Import/CSV と常に整合させる。
         // ------------------------------------------------------------
         switch (o.type) {
+        case EditorObjectType::TOUCH_BREAK_BLOCK:
+        case EditorObjectType::BOTTOM_BREAK_BLOCK:
+        case EditorObjectType::BREAKABLE_BLOCK:
+        case EditorObjectType::GRAVITY_BLOCK:
+        case EditorObjectType::ITEM_BLOCK:
+        case EditorObjectType::ICE_PLATFORM:
+        case EditorObjectType::MOVE_DOWN_PLATFORM:
+        case EditorObjectType::MAGNET:
+        case EditorObjectType::CLEAR_BLOCK:
+        case EditorObjectType::CLEAR_BLOCK_X:
+        case EditorObjectType::JUMP_PLATFORM:
+        case EditorObjectType::KNOCKBACK_WALL:
+        case EditorObjectType::CIRCLE_PLATFORM:
+        case EditorObjectType::MOVE_PLATFORM_X:
+        case EditorObjectType::MOVE_HAZARD:
+        case EditorObjectType::MOVE_HAZARD_EXT_Y:
+        case EditorObjectType::MOVE_DOWN_HAZARD_EXT_Y:
+        case EditorObjectType::MOVE_HAZARD_RIGHT_X:
+        case EditorObjectType::TRACKING_HAZARD:
+        case EditorObjectType::ROTATING_BALL:
+        case EditorObjectType::MOVE_ROTATING_BALL:
+        case EditorObjectType::ROLLING_BALL:
+        case EditorObjectType::FALLING_PLATFORM:
+        case EditorObjectType::UPRISING_PLATFORM:
+        case EditorObjectType::UP_DOWN_PLATFORM:
+        case EditorObjectType::FALLING_TEXT:
+        case EditorObjectType::COMMENT_BLOCK:
+        case EditorObjectType::DEATH_BLOCK:
+        case EditorObjectType::CURSOR_BOTTOM:
+        case EditorObjectType::SPIKE_BOUNCER:
+        case EditorObjectType::CRANE_LAUNCH_PAD:
+        case EditorObjectType::TEMP_FLOOR:
+        case EditorObjectType::TEMP_FLOOR_SWITCH:
+        case EditorObjectType::DECOR_ARROW:
+        case EditorObjectType::EVENT_CHANGER:
+        case EditorObjectType::DRAG_PIECE:
+        case EditorObjectType::SNAP_SLOT:
+        case EditorObjectType::DISTANCE_TRIGGER_PIECE:
+        {
+            if (GimmickFactory::AddToStage(o, stage)) ++c[t];
+            break;
+        }
+
         case EditorObjectType::PLATFORM:
             if (c[t] < MAX_PLATFORMS) stage.platforms[c[t]++] = o.rect; break;
         case EditorObjectType::BACK_PLATFORM:
@@ -80,55 +123,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
             }
             break;
 
-        case EditorObjectType::TOUCH_BREAK_BLOCK:
-        case EditorObjectType::BOTTOM_BREAK_BLOCK:
-        case EditorObjectType::BREAKABLE_BLOCK:
-        case EditorObjectType::GRAVITY_BLOCK:
-        {
-            if (GimmickFactory::AddToStage(o, stage)) {
-                c[t]++;
-            }
-        }
-
-        case EditorObjectType::ITEM_BLOCK:
-        {
-            ItemBlock block{};
-            block.rect = o.rect;
-            // p0 に保存された ItemType を使用する。範囲外の値は通常ジャンプ薬に戻す。
-            int itemType = static_cast<int>(o.params[0]);
-            if (itemType < static_cast<int>(ItemType::jumpPotion) ||
-                itemType > static_cast<int>(ItemType::debuffPotion)) {
-                itemType = static_cast<int>(ItemType::jumpPotion);
-            }
-            block.spawnType = static_cast<ItemType>(itemType);
-            block.isActive = false;
-            block.hasSpawned = false;
-            if (stage.itemBlocks.Add(block)) ++c[t];
-        }break;
-
-        case EditorObjectType::ICE_PLATFORM:
-        {
-            IcePlatform ice{};
-
-            ice.rect = o.rect;
-            ice.friction = o.params[0];
-            ice.iceAccel = o.params[1];
-            ice.maxSlideSpeed = o.params[2];
-            if (stage.icePlatforms.Add(ice)) {
-                ++c[t];
-            }
-            break;
-        }
-
-        case EditorObjectType::MOVE_DOWN_PLATFORM: {
-            MoveDownPlatform moveDown{};
-            moveDown.rect = o.rect;
-            if (stage.moveDownPlatforms.Add(moveDown)) {
-                ++c[t];
-            }
-            break;
-        }
-       
         case EditorObjectType::MOVE_UP_PLATFORM:
             if (c[t] < MAX_PLATFORMS) {
                 int i = c[t]++; stage.moveUpPlatforms[i].rect = o.rect;
@@ -140,24 +134,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 p.rect = o.rect; p.followSpeed = o.params[0]; p.maxDistance = o.params[1]; p.isActive = true;
                 stage.cursorplatformsInit[i] = p;
             }break;
-        case EditorObjectType::MAGNET:
-        {
-            Magnet m{};
-            m.rect = o.rect; m.Force = o.params[0]; m.maxDistance = o.params[1]; m.isActive = true;
-            if (stage.magnets.Add(m)) ++c[t];
-        }break;
-        case EditorObjectType::CLEAR_BLOCK:
-        {
-            ClearBlock cb{};
-            cb.rect = o.rect; cb.clearflag = false;
-            if (stage.clearBlocks.Add(cb)) ++c[t];
-        }break;
-        case EditorObjectType::CLEAR_BLOCK_X:
-        {
-            ClearBlockX cbx{};
-            cbx.rect = o.rect; cbx.clearflag = false;
-            if (stage.clearBlocksX.Add(cbx)) ++c[t];
-        }break;
         case EditorObjectType::ELEVATOR:
             if (c[t] < Stage::MAX_ELEVATORS) {
                 int i = c[t]++; auto& e = stage.elevators[i];
@@ -167,14 +143,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 e.lowerY = o.rect.y + o.params[2]; // rangeDown: 初期位置から何px下まで
                 stage.elevatorsInit[i] = e;
             }break;
-        case EditorObjectType::JUMP_PLATFORM:
-        {
-            JumpPlatfrom j{};
-            j.rect = o.rect; j.jumpVelocity = { o.params[0],o.params[1] }; j.startY = o.rect.y;
-            j.stopTimer = o.params[2]; j.delay = o.params[3];
-            j.withdraw = o.params[4]; j.jumpSpeed = o.params[5];
-            if (stage.jumpPlatfroms.Add(j)) ++c[t];
-        }break;
         case EditorObjectType::BATTERY_HUMAN:
             if (c[t] < MAX_PLATFORMS) {
                 int i = c[t]++; auto& b = stage.batteryHumans[i];
@@ -182,13 +150,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 b.delay = o.params[2];
                 stage.batteryHumansInit[i] = b;
             }break;
-        case EditorObjectType::KNOCKBACK_WALL:
-        {
-            KnockBackWall w{};
-            w.rect = o.rect; w.startX = o.rect.x; w.knockBackVelocity = { o.params[0],o.params[1] };
-            w.withdraw = o.params[2]; w.delay = o.params[3]; w.limitStop = o.params[4];
-            if (stage.knockBackWalls.Add(w)) ++c[t];
-        }break;
         case EditorObjectType::SPLIT_PLATFORM:
             if (c[t] < MAX_SPLITPLATFORM) {
                 int i = c[t]++; auto& s = stage.splitPlatforms[i];
@@ -198,36 +159,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 s.right = { o.rect.x + o.rect.width / 2,o.rect.y,o.rect.width / 2,o.rect.height };
                 stage.splitplatformsInit[i] = s;
             }break;
-        case EditorObjectType::CIRCLE_PLATFORM:
-        {
-			CirclePlatform cp{};
-			cp.center = { o.rect.x + o.rect.width / 2, o.rect.y + o.rect.height / 2 };
-			cp.radius = o.params[0];
-			cp.angle = 0.0f;
-			cp.angleSpeed = o.params[1];
-			cp.armLength = o.rect.width / 2;
-			cp.onPlayer = false;
-			cp.vel = {};
-			cp.prevPos = cp.getRectposition();
-
-			if (stage.circlePlatforms.Add(cp)) ++c[t];
-		} break;
-        case EditorObjectType::MOVE_PLATFORM_X:
-        {
-			MovePlatformX m{};
-			m.rect = o.rect;
-			m.moveSpeed = o.params[0];
-			m.moveDistance = o.params[1];
-			m.timer = 0.0f;
-			m.delay = o.params[2];
-			m.triggerd = false;
-			m.ismoved = false;
-			m.onplayer = false;
-			m.initialX = o.rect.x;
-			m.prevX = o.rect.x;
-
-			if (stage.movePlatformsX.Add(m)) ++c[t];
-		} break;
         case EditorObjectType::MOVEPLATFORMYXY:
             if (c[t] < MAX_MOVEPLATFORM) {
                 int i = c[t]++; auto& m = stage.movePlatformsYXY[i];
@@ -239,120 +170,9 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 stage.movePlatformsYXYInit[i] = m;
             }break;
 
-        case EditorObjectType::MOVE_HAZARD:
-        {
-            MoveHazard h{};
-            h.rect = o.rect; h.ismoved = false; h.triggerd = false;
-            h.raiseHeight = o.params[0]; h.startY = o.rect.y; h.moveSpeed = o.params[1];
-            if (stage.moveHazards.Add(h)) ++c[t];
-        } break;
-        case EditorObjectType::MOVE_HAZARD_EXT_Y:
-        {
-            MoveHazardExtentionY h{};
-            h.rect = o.rect; h.ismoved = false; h.triggerd = false;
-            h.raiseHeight = o.params[0]; h.startY = o.rect.y; h.moveSpeed = o.params[1];
-            h.dir = (o.params[2] < 0.0f) ? -1 : 1; // 負値=下向き, 正値=上向き
-            if (stage.moveHazardsExtY.Add(h)) ++c[t];
-        } break;
-        case EditorObjectType::MOVE_DOWN_HAZARD_EXT_Y:
-        {
-            MoveDownHazardExtentionY h{};
-            h.rect = o.rect; h.ismoved = false; h.triggerd = false;
-            h.raiseHeight = o.params[0]; h.startY = o.rect.y; h.moveSpeed = o.params[1]; h.dir = 1;
-            h.tolelance = o.params[2];
-            if (stage.moveDownHazardsExtY.Add(h)) ++c[t];
-        } break;
-        case EditorObjectType::MOVE_HAZARD_RIGHT_X:
-        {
-            MoveHazardRightX h{};
-            h.rect = o.rect; h.ismoved = false; h.triggerd = false;
-            h.raiseWidth = o.params[0]; h.startX = o.rect.x; h.moveSpeed = o.params[1];
-            h.timer = 0; h.delay = o.params[2];
-            h.dir = (o.params[3] < 0.0f) ? -1 : 1; // 負値=左向き, 正値=右向き
-            h.toleranceX = o.params[4]; // 感知するX方向の許容範囲（エディタで編集可能に）
-            h.toleranceY = o.params[5]; // 感知するY方向の許容範囲（エディタで編集可能に）
-            if (stage.moveHazardsRight.Add(h)) ++c[t];
-        } break;
         case EditorObjectType::MOVE_HAZARD_EXT_X:
             // 旧機能。moveHazardsRight に統合されたため、読み込みはスキップ（互換性のためcaseのみ残す）
             break;
-        case EditorObjectType::TRACKING_HAZARD:
-        {
-            TrackingHazard h{};
-            // p0=speed, p1=trackingRange, p2=maxDistance, p3=returnToStart(0/1)
-            h.rect = o.rect; h.startPos = { o.rect.x,o.rect.y };
-            h.speed = o.params[0]; h.trackingRange = o.params[1]; h.maxDistance = o.params[2];
-            h.isTracking = false; h.returnToStart = (o.params[3] != 0.0f);
-            if (stage.trackingHazards.Add(h)) ++c[t];
-        }break;
-        case EditorObjectType::ROTATING_BALL:
-        {
-            RotatingBall b{};
-            b.center = { o.rect.x + o.rect.width / 2, o.rect.y + o.rect.height / 2 };
-            b.radius = o.params[0]; b.angle = 0; b.angularSpeed = o.params[1];
-            b.armLength = (o.params[2] > 0.0f) ? o.params[2] : o.rect.width / 2.0f;
-            if (stage.rotatingBalls.Add(b)) ++c[t];
-        } break;
-        case EditorObjectType::MOVE_ROTATING_BALL:
-        {
-            MoveRotatingBall b{};
-            b.center = { o.rect.x + o.rect.width / 2, o.rect.y + o.rect.height / 2 };
-            b.radius = o.params[0]; b.angle = 0; b.angularSpeed = o.params[1]; b.armLength = (o.params[4] > 0.0f) ? o.params[4] : o.rect.width / 2.0f;
-            b.gravity = o.params[2]; b.reverse = (o.params[3] != 0.0f);
-            if (stage.moveRotatingBalls.Add(b)) ++c[t];
-        } break;
-        case EditorObjectType::ROLLING_BALL:
-        {
-            RollingBall b{};
-            float r = (o.params[0] > 0.0f) ? o.params[0] : 15.0f;
-            b.center = { o.rect.x + o.rect.width / 2, o.rect.y + o.rect.height / 2 };
-            b.radius = r;
-            b.rollSpeed = o.params[1];
-            b.rollDerection = (fabsf(o.params[2]) < 0.001f) ? -1.0f : o.params[2];
-            b.angle = 0.0f;
-            b.vel = { 0.0f, 0.0f };
-            b.onGround = false;
-            b.waitForCursorClick = (o.params[3] != 0.0f); // ★
-            b.activated = !b.waitForCursorClick;          // ★ 待機なら非アクティブ
-            if (stage.rollingBalls.Add(b)) ++c[t];
-        } break;
-        case EditorObjectType::FALLING_PLATFORM:
-        {
-            FallingPlatform f{};
-            f.rect = o.rect; f.isfalling = false; f.triggered = false;
-            f.fallDelay = o.params[0];
-            f.timer = 0;
-            f.fallSpeed = o.params[1];
-            f.detectMode = (int)o.params[2];
-            if (f.detectMode < 0 || f.detectMode > 2) f.detectMode = 0;
-            if (stage.fallingPlatforms.Add(f)) ++c[t];
-        } break;
-
-
-        case EditorObjectType::UPRISING_PLATFORM:
-        {
-            UpRisingPlatform u{};
-            u.rect = o.rect; u.isrising = false; u.triggered = false;
-            u.riseDelay = o.params[0]; u.timer = 0; u.riseSpeed = o.params[1]; u.timeOnUpRising = 0;
-            if (stage.upRisingPlatforms.Add(u)) ++c[t];
-        } break;
-        case EditorObjectType::UP_DOWN_PLATFORM:
-        {
-            UpDownPlatform u{};
-            u.rect = o.rect;
-            u.isrising = false;
-            u.riseHeight = o.params[0];
-            u.riseSpeed = o.params[1];
-            u.fallSpeed = o.params[2];
-            u.upperY = u.rect.y - u.riseHeight;
-            u.lowerY = u.rect.y;
-            u.timer = 0;
-            u.stopTimer = o.params[3];
-            u.goingUp = true;
-            u.onUpDownPlatform = false;
-
-            if (stage.upDouwnPlatforms.Add(u)) ++c[t];
-        } break;
         case EditorObjectType::SWITCH_PLATFORM:
             if (c[t] < MAX_PLATFORMS) {
                 int i = c[t]++; auto& s = stage.switchPlatforms[i];
@@ -381,16 +201,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
             }
             switchBtnSeen++;
             break;
-        case EditorObjectType::FALLING_TEXT:
-        {
-            FallingText ft{};
-            ft.rect = o.rect;
-            ft.fallDelay = o.params[0];
-            ft.gravity = o.params[1];
-            ft.tolerance = o.params[2];
-            ft.fontSize = (int)o.params[3];
-            if (stage.fallingTexts.Add(ft)) ++c[t];
-        }break;
         case EditorObjectType::EXIT_DOOR:
             if (c[t] < Stage::MAX_EXITDOORS) {
                 int i = c[t]++;
@@ -412,32 +222,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
             stage.respawnPoint = { o.rect.x, o.rect.y };
             stage.hasRespawnPoint = true;
             break;
-        case EditorObjectType::COMMENT_BLOCK:
-            {
-                CommentBlock cb{};
-                cb.rect = o.rect;
-                // コメントブロックと DialogManager の接続点。
-                // text が "@キー名" の形式なら、固定文ではなく辞書(ojisan_lines.text)から取得する。
-                // これにより、同じステージ配置のまま台詞文言だけ差し替えやすくなる。
-                if (!o.text.empty() && o.text[0] == '@') {
-                    const std::string key = o.text.substr(1);
-                    auto& dm = DialogManager::Instance();
-                    cb.message = dm.Has(key) ? dm.Get(key, "") : o.text;
-                }
-                else {
-                    cb.message = o.text;
-                }
-                // p0=duration（表示秒数）
-                cb.duration = o.params[0];
-                cb.triggered = false;
-                cb.cooldown = 0.0f;
-                if (stage.commentBlocks.Add(cb)) ++c[t];
-            }break;
-
-        case EditorObjectType::DEATH_BLOCK:
-            if (stage.deathBlocks.Add(o.rect)) ++c[t];
-            break;
-
         case EditorObjectType::OJISAN_PUNCH_AREA:
             if (c[t] < Stage::MAX_OJISAN_PUNCH_AREAS) {
                 int i = c[t]++;
@@ -450,27 +234,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                     (o.params[1] > 0.0f) ? o.params[1] : 0.85f;
             } break;
 
-        case EditorObjectType::CURSOR_BOTTOM:
-        {
-            CursorBottom cb{};
-            cb.rect = o.rect;
-            // p0=targetRollingBall, p1=oneShot(0/1), p2=maxDistance
-            cb.targetRollingBall = (int)o.params[0];
-            cb.oneShot = (o.params[1] != 0.0f);
-            cb.maxDistance = o.params[2];
-            cb.isActive = false;
-            cb.triggered = false;
-            if (stage.cursorBottoms.Add(cb)) ++c[t];
-        }break;
-        case EditorObjectType::SPIKE_BOUNCER:
-        {
-            SpikeBouncer sb{};
-            sb.rect = o.rect;
-            sb.bounceVelosity = { o.params[0], o.params[1] };
-            sb.startY = o.rect.y;
-            if (stage.spikeBouncers.Add(sb)) ++c[t];
-        }break;
-
         case EditorObjectType::SPRING:
             if (c[t] < Stage::MAX_SPRINGS) {
                 int i = c[t]++; auto& sp = stage.springs[i];
@@ -480,15 +243,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 sp.pickedUpByPlayer = false;
                 stage.springsInit[i] = sp;
             }break;
-
-        case EditorObjectType::CRANE_LAUNCH_PAD:
-        {
-            CraneLaunchPad cl{};
-            cl.rect = o.rect;
-            cl.launchVelY = o.params[0];
-            cl.triggered = false;
-            if (stage.craneLaunchPads.Add(cl)) ++c[t];
-        }break;
 
         case EditorObjectType::CRANE:
             if (c[t] < Stage::MAX_CRANES) {
@@ -509,36 +263,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 stage.cranesInit[i] = cr;
             }break;
 
-        case EditorObjectType::TEMP_FLOOR:
-            {
-                TempFloor tf{};
-                tf.rect = o.rect;
-                tf.showSec = (o.params[0] > 0.0f) ? o.params[0] : 2.0f;
-                tf.timer = 0.0f;
-                tf.visible = false;
-                if (stage.tempFloors.Add(tf)) ++c[t];
-            } break;
-
-        case EditorObjectType::TEMP_FLOOR_SWITCH:
-            {
-                TempFloorSwitch sw{};
-                sw.rect = o.rect;
-                sw.targetFloor = (int)o.params[0];
-                sw.oneShot = (o.params[1] != 0.0f);
-                sw.triggered = false;
-                sw.hover = false;
-                if (stage.tempFloorSwitches.Add(sw)) ++c[t];
-            } break;
-
-        case EditorObjectType::DECOR_ARROW:
-        {
-            DecorArrow arrow{};
-            arrow.rect = o.rect;
-            arrow.angleDeg = o.params[0];
-            if (stage.decorArrows.Add(arrow)) ++c[t];
-        }
-            break;
-
         case EditorObjectType::DECOR_SPRITE:
             if (stage.decoSpriteCount < Stage::MAX_DECO_SPRITES) {
                 const int i = stage.decoSpriteCount++;
@@ -557,121 +281,6 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
                 // StageReset() 内の ResetEventChangers() はこの初期配列から復元する。
                 // ここへ保存しないと、全DECOR_SPRITEが SpriteId::None に戻って消える。
                 stage.decoSpritesInit[i] = ds;
-            }
-            break;
-        case EditorObjectType::EVENT_CHANGER:
-        {
-            EventChanger ec{};
-            ec.rect = o.rect;
-            ec.targetEventId = static_cast<int>(o.params[0]);
-            ec.changedSpriteId = static_cast<SpriteId>(static_cast<int>(o.params[1]));
-            ec.jumpMode = static_cast<int>(o.params[2]);
-            ec.restoreOnExit = o.params[3] != 0.0f;
-            ec.oneShot = o.params[4] != 0.0f;
-            ec.inputSignalId = static_cast<int>(o.params[5]);
-
-            ec.triggered = false;
-            ec.playerWasInside = false;
-            ec.signalWasActive = false;
-            ec.originalSpriteId = SpriteId::None;
-            ec.originalJumpMode = 0;
-            ec.originalStateSaved = false;
-            if (stage.eventChangers.Add(ec)) ++c[t];
-        }
-        break;
-
-        case EditorObjectType::DRAG_PIECE:
-            if (c[t] < Stage::MAX_DRAG_PIECES) {
-                DragPiece piece{};
-
-                piece.rect = o.rect;
-                piece.initialRect = o.rect;
-
-                piece.spriteId = o.spriteId;
-                piece.rotation = o.rotation;
-                piece.flipX = o.flipX;
-                piece.flipY = o.flipY;
-
-                piece.groupId = static_cast<int>(o.params[0]);
-                piece.pieceId = static_cast<int>(o.params[1]);
-                piece.currentSlotId = static_cast<int>(o.params[2]);
-
-                piece.returnOnMiss = o.params[3] != 0.0f;
-                piece.allowSwap = o.params[4] != 0.0f;
-                piece.lockOnSolve = o.params[5] != 0.0f;
-
-                piece.dragOriginSlotId = -1;
-                piece.state = DragPieceState::FREE;
-                piece.locked = false;
-                piece.effectTimer = 0.0f;
-                if (stage.dragPieces.Add(piece)) ++c[t];
-            }
-            break;
-
-        case EditorObjectType::SNAP_SLOT:
-            if (c[t] < Stage::MAX_SNAP_SLOTS) {
-                SnapSlot slot{};
-
-                slot.rect = o.rect;
-
-                slot.spriteId = o.spriteId;
-                slot.rotation = o.rotation;
-                slot.flipX = o.flipX;
-                slot.flipY = o.flipY;
-
-                slot.groupId = static_cast<int>(o.params[0]);
-                slot.slotId = static_cast<int>(o.params[1]);
-                slot.requiredPieceId = static_cast<int>(o.params[2]);
-                slot.snapRadius = o.params[3];
-
-                slot.showGuide = o.params[4] != 0.0f;
-                slot.lockOnCorrect = o.params[5] != 0.0f;
-
-                slot.occupiedPieceId = -1;
-                slot.highlighted = false;
-                slot.effectTimer = 0.0f;
-                if (stage.snapSlots.Add(slot)) ++c[t];
-            }
-            break;
-        case EditorObjectType::DISTANCE_TRIGGER_PIECE:
-            if (c[t] <
-                Stage::MAX_DISTANCE_TRIGGER_PIECES) {
-                DistanceTriggerPiece trigger{};
-
-                // 前回の状態が残らないよう全体を初期化
-                trigger = {};
-                DragPiece& piece = trigger.drag;
-                // DragPieceとして共通利用する情報
-                piece.rect = o.rect;
-                piece.initialRect = o.rect;
-                piece.spriteId = o.spriteId;
-                piece.rotation = o.rotation;
-                piece.flipX = o.flipX;
-                piece.flipY = o.flipY;
-
-                // 距離トリガーはスロットを使わない
-                piece.groupId = 0;
-                piece.pieceId = 0;
-                piece.currentSlotId = -1;
-                piece.dragOriginSlotId = -1;
-
-                piece.state = DragPieceState::FREE;
-                piece.locked = false;
-
-                piece.moveTimer = 0.0f;
-                piece.moveDuration = 0.15f;
-                piece.effectTimer = 0.0f;
-
-                // エディタのreturnOnReleaseを
-                // DragPieceのreturnOnMissへ保存する
-                piece.returnOnMiss =
-                    o.params[3] != 0.0f;
-
-                // 距離トリガー専用パラメータ
-                trigger.outputSignalId =
-                    static_cast<int>(o.params[0]); trigger.detachDistance = o.params[1];
-                trigger.reattachDistance = o.params[2]; trigger.detached = false;
-                if (stage.distanceTriggerPieces.Add(trigger)) ++c[t];
             }
             break;
         case EditorObjectType::SAVE_POINT:
