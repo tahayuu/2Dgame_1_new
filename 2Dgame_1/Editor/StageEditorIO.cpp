@@ -4,6 +4,7 @@
 #include"StageSnapPuzzle.h"
 #include "StageGimmickSignal.h"
 #include "GimmickFactory.h"
+#include "GimmickAdapter.h"
 #include <fstream>
 #include <sstream>
 
@@ -414,30 +415,29 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         }
 
     for (std::size_t i = 0; i < s.touchBreakBlocks.Size(); ++i) {
-        PlacedObject o = {
-            EditorObjectType::TOUCH_BREAK_BLOCK,
-			s.touchBreakBlocks.Get(i).rect// 位置とサイズを復元
-        };
-
-		InitDefaultParams(o);// デフォルトパラメータを初期化
-		ed.objects.push_back(o);// 配置オブジェクトリストに追加
+        const auto& block = s.touchBreakBlocks.Get(i);
+        PlacedObject object = GimmickAdapter::ToPlacedObject(block);
+        ed.objects.push_back(object);
     }
-        for (std::size_t i = 0; i < s.bottomBreakBlocks.Size(); ++i) {
-            PlacedObject o = { EditorObjectType::BOTTOM_BREAK_BLOCK, s.bottomBreakBlocks.Get(i).rect };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
-        }
-        for (std::size_t i = 0; i < s.breakableBlocks.Size(); ++i) {
-            PlacedObject o = { EditorObjectType::BREAKABLE_BLOCK, s.breakableBlocks.Get(i).rect };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
-        }
-        IMPORT_RECT_P(ELEVATOR, s.elevators, s.elevatorCount)
+    for (std::size_t i = 0; i < s.bottomBreakBlocks.Size(); ++i) {
+        const auto& block = s.bottomBreakBlocks.Get(i);
+        PlacedObject object = GimmickAdapter::ToPlacedObject(block);
+        ed.objects.push_back(object);
+    }
+
+    for (std::size_t i = 0; i < s.breakableBlocks.Size(); ++i) {
+        const auto& block = s.breakableBlocks.Get(i);
+        PlacedObject object = GimmickAdapter::ToPlacedObject(block);
+        ed.objects.push_back(object);
+    }
+
         for (std::size_t i = 0; i < s.gravityBlocks.Size(); ++i) {
-            PlacedObject o = { EditorObjectType::GRAVITY_BLOCK, s.gravityBlocks.Get(i).rect };
-            InitDefaultParams(o);
-            ed.objects.push_back(o);
+            const auto& block = s.gravityBlocks.Get(i);
+            PlacedObject object = GimmickAdapter::ToPlacedObject(block);
+            ed.objects.push_back(object);
         }
+
+
         for (std::size_t i = 0; i < s.itemBlocks.Size(); ++i) {
             const auto& block = s.itemBlocks.Get(i);
             PlacedObject o = { EditorObjectType::ITEM_BLOCK, block.rect };
@@ -452,7 +452,7 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
             InitDefaultParams(o);
             ed.objects.push_back(o);
         }
-
+        IMPORT_RECT_P(ELEVATOR, s.elevators, s.elevatorCount)
         IMPORT_RECT_P(MOVE_UP_PLATFORM, s.moveUpPlatforms, s.moveUpPlatformCount)
         for (std::size_t i = 0; i < s.clearBlocks.Size(); ++i) {
             PlacedObject o = { EditorObjectType::CLEAR_BLOCK, s.clearBlocks.Get(i).rect };
