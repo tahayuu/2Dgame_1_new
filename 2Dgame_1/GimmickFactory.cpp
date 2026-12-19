@@ -4,7 +4,7 @@
 #include <cmath>
 
 bool GimmickFactory::AddToStage(
-    const PlacedObject& object, Stage& stage) {
+    const PlacedObject& object, Stage& stage, const Rectangle* switchButtonRect) {
 
     switch (object.type) {
 
@@ -476,6 +476,259 @@ bool GimmickFactory::AddToStage(
                 return stage.distanceTriggerPieces.Add(trigger);
             }
 
+        case EditorObjectType::PLATFORM:
+        {
+            if (stage.platformCount < MAX_PLATFORMS) { stage.platforms[stage.platformCount++] = object.rect; return true; }
+            return false;
+        }
+
+        case EditorObjectType::BACK_PLATFORM:
+        {
+            if (stage.backPlatformCount < MAX_PLATFORMS) { stage.backPlatforms[stage.backPlatformCount++] = object.rect; return true; }
+            return false;
+        }
+
+        case EditorObjectType::HAZARD:
+        {
+            if (stage.hazardCount < MAX_HAZARDS) {
+                const int i = stage.hazardCount++;
+
+                stage.hazards[i] = object.rect;
+
+                // スナップパズル完成時に無効化するグループID
+                stage.hazardDisableSnapGroupIds[i] =
+                    static_cast<int>(object.params[0]);
+
+                // 距離トリガーなどの信号で無効化する信号ID
+                stage.hazardDisableSignalIds[i] =
+                    static_cast<int>(object.params[1]);
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::MOVE_UP_PLATFORM:
+        {
+            if (stage.moveUpPlatformCount < MAX_PLATFORMS) {
+                int i = stage.moveUpPlatformCount++; stage.moveUpPlatforms[i].rect = object.rect;
+                stage.moveUpplatformsInit[i] = stage.moveUpPlatforms[i];
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::CURSOR_PLATFORM:
+        {
+            if (stage.cursorPlatformCount < MAX_PLATFORMS) {
+                int i = stage.cursorPlatformCount++; auto& p = stage.cursorPlatforms[i];
+                p.rect = object.rect; p.followSpeed = object.params[0]; p.maxDistance = object.params[1]; p.isActive = true;
+                stage.cursorplatformsInit[i] = p;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::ELEVATOR:
+        {
+            if (stage.elevatorCount < Stage::MAX_ELEVATORS) {
+                int i = stage.elevatorCount++; auto& e = stage.elevators[i];
+                e.rect = object.rect;
+                e.speed = object.params[0];
+                e.upperY = object.rect.y - object.params[1]; // rangeUp: 初期位置から何px上まで
+                e.lowerY = object.rect.y + object.params[2]; // rangeDown: 初期位置から何px下まで
+                stage.elevatorsInit[i] = e;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::BATTERY_HUMAN:
+        {
+            if (stage.batteryHumanCount < MAX_PLATFORMS) {
+                int i = stage.batteryHumanCount++; auto& b = stage.batteryHumans[i];
+                b.rect = object.rect; b.BatteryVelocity = { object.params[0],object.params[1] };
+                b.delay = object.params[2];
+                stage.batteryHumansInit[i] = b;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::SPLIT_PLATFORM:
+        {
+            if (stage.splitPlatformCount < MAX_SPLITPLATFORM) {
+                int i = stage.splitPlatformCount++; auto& s = stage.splitPlatforms[i];
+                s.base = object.rect; s.baseInit = object.rect; s.triggered = false; s.offsetX = 0;
+                s.maxGap = object.params[0]; s.splitSpeed = object.params[1];
+                s.left = { object.rect.x,object.rect.y,object.rect.width / 2,object.rect.height };
+                s.right = { object.rect.x + object.rect.width / 2,object.rect.y,object.rect.width / 2,object.rect.height };
+                stage.splitplatformsInit[i] = s;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::MOVEPLATFORMYXY:
+        {
+            if (stage.movePlatformCountYXY < MAX_MOVEPLATFORM) {
+                int i = stage.movePlatformCountYXY++; auto& m = stage.movePlatformsYXY[i];
+                // p0=moveSpeedY1, p1=moveDistanceY1, p2=delay, p3=moveSpeedY2, p4=moveDistanceY2, p5=delayY2
+                m.moveSpeedY1 = object.params[0]; m.moveDistanceY1 = object.params[1]; m.moveDistanceX2 = object.params[2];
+                m.moveDistanceY3 = object.params[3]; m.timer = 0; m.delay = object.params[4]; m.onplayer = false;
+                m.rect = object.rect;  m.prevY1 = object.rect.y; m.prevX2 = object.rect.x; m.prevY3 = object.rect.y;
+                m.triggerd = false; m.isMoving = false; m.initialX = object.rect.x; m.initialY = object.rect.y;
+                stage.movePlatformsYXYInit[i] = m;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::SWITCH_PLATFORM:
+        {
+            if (stage.switchPlatformCount < MAX_PLATFORMS) {
+                int i = stage.switchPlatformCount++; auto& s = stage.switchPlatforms[i];
+                s.rect = object.rect;
+                // 対応するSWITCH_BUTTONがあればそのrectを使う、なければフォールバック
+                s.SwitchRect = switchButtonRect ? *switchButtonRect : Rectangle{ object.rect.x, object.rect.y - 40, 40, 40 };
+                s.speed = { object.params[0], object.params[1] }; s.MaX = object.params[2];
+                s.startX = object.rect.x; s.switchedOn = false;
+                stage.switchplatformsInit[i] = s;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::EXIT_DOOR:
+        {
+            if (stage.exitDoorCount < Stage::MAX_EXITDOORS) {
+                int i = stage.exitDoorCount++;
+                stage.exitDoors[i].rect = object.rect; stage.exitDoors[i].targetStage = (int)object.params[0];
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::WARP_HOLE:
+        {
+            if (stage.warpCount < Stage::MAX_WARPS) {
+                int i = stage.warpCount++;
+                stage.warps[i].rect = object.rect;
+                stage.warps[i].place = { object.params[0], object.params[1] };
+                stage.warps[i].warped = false;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::LAYER_DOOR:
+        {
+            if (stage.layerDoorCount < Stage::MAX_LAYERDOORS) {
+                int i = stage.layerDoorCount++; auto& d = stage.layerDoors[i];
+                d.frontRect = object.rect; d.backRect = object.rect;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::RESPAWN:
+        {
+            stage.respawnPoint = { object.rect.x, object.rect.y };
+            stage.hasRespawnPoint = true;
+            return true;
+        }
+
+        case EditorObjectType::OJISAN_PUNCH_AREA:
+        {
+            if (stage.ojisanPunchAreaCount < Stage::MAX_OJISAN_PUNCH_AREAS) {
+                int i = stage.ojisanPunchAreaCount++;
+                stage.ojisanPunchAreas[i] = object.rect;
+                stage.ojisanPunchTriggered[i] = false;
+                // p0: 0=ステージオブジェクトの後ろ、1=前
+                stage.ojisanPunchDrawFront[i] = (object.params[0] != 0.0f);
+                // p1: 拳が接近を開始してから死亡するまでの時間（秒）
+                stage.ojisanPunchApproachDuration[i] =
+                    (object.params[1] > 0.0f) ? object.params[1] : 0.85f;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::SPRING:
+        {
+            if (stage.springCount < Stage::MAX_SPRINGS) {
+                int i = stage.springCount++; auto& sp = stage.springs[i];
+                sp.rect = object.rect;
+                sp.bounceVelocity = { object.params[0], object.params[1] };
+                sp.isActive = true;
+                sp.pickedUpByPlayer = false;
+                stage.springsInit[i] = sp;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::CRANE:
+        {
+            if (stage.craneCount < Stage::MAX_CRANES) {
+                int i = stage.craneCount++; auto& cr = stage.cranes[i];
+                // p0=maxArmLength, p1=detectRangeY(実装上 detectRangeX に投入),
+                // p2=carrySpeedX, p3=carryDir, p4=carryDist
+                cr.bodyRect = object.rect;
+                cr.ceilingY = object.rect.y;
+                cr.maxArmLength = object.params[0];
+                cr.detectRangeX = object.params[1];
+                cr.carrySpeedX = object.params[2];
+                cr.carryDir = (int)object.params[3];
+                cr.descendSpeed = 300.0f;
+                cr.carryDist = (object.params[4] > 0.0f) ? object.params[4] : 2000.0f;
+                cr.armLength = 0.0f;
+                cr.carriedX = 0.0f;
+                cr.state = CraneState::IDLE;
+                stage.cranesInit[i] = cr;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::DECOR_SPRITE:
+        {
+            if (stage.decoSpriteCount < Stage::MAX_DECO_SPRITES) {
+                const int i = stage.decoSpriteCount++;
+                DecoSprite& ds = stage.decoSprites[i];
+
+                // 前回のステージデータが残らないよう初期化してから設定する
+                ds = {};
+                ds.rect = object.rect;
+                ds.spriteId = object.spriteId;
+                ds.rotation = object.rotation;
+                ds.eventId = static_cast<int>(object.params[0]);
+                ds.drawFront = object.params[1] != 0.0f;
+                ds.flipX = object.flipX;
+                ds.flipY = object.flipY;
+
+                // StageReset() 内の ResetEventChangers() はこの初期配列から復元する。
+                // ここへ保存しないと、全DECOR_SPRITEが SpriteId::None に戻って消える。
+                stage.decoSpritesInit[i] = ds;
+                return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::SAVE_POINT:
+        {
+                if (stage.savePointCount < Stage::MAX_SAVEPOINT) {
+					int i = stage.savePointCount++;
+
+                    savePoint& sp = stage.savePoints[i];
+                    sp.rect = object.rect; sp.issaved = false; sp.savePos = { object.rect.x,object.rect.y }; 
+                    stage.savePointsInit[i] = sp;
+                    return true;
+            }
+            return false;
+        }
+
+        case EditorObjectType::SWITCH_BUTTON:
+        case EditorObjectType::MOVE_HAZARD_EXT_X:
         default:
             return false;
     }
