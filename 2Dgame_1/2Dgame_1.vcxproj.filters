@@ -213,6 +213,9 @@
     <ClCompile Include="Player\StageCollision.cpp">
       <Filter>ソース ファイル\Stage</Filter>
     </ClCompile>
+    <ClCompile Include="GimmickFactory.cpp">
+      <Filter>ソース ファイル\Editor</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="StageInit\StageInit_1.h">
@@ -346,6 +349,9 @@
     </ClInclude>
     <ClInclude Include="ISignalSource.h">
       <Filter>ヘッダー ファイル\GimmickGroup.h</Filter>
+    </ClInclude>
+    <ClInclude Include="GimmickFactory.h">
+      <Filter>ヘッダー ファイル\Editor</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

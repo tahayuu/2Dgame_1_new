@@ -3,6 +3,7 @@
 #include "EnemyManager.h"
 #include"StageSnapPuzzle.h"
 #include "StageGimmickSignal.h"
+#include "GimmickFactory.h"
 #include <fstream>
 #include <sstream>
 
@@ -80,41 +81,15 @@ void EditorExportToStage(const StageEditor& ed, Stage& stage, EnemyManager& enem
             break;
 
         case EditorObjectType::TOUCH_BREAK_BLOCK:
-        {
-            TouchBreakBlock block{};
-
-            block.rect = o.rect;
-            block.triggered = false;
-            block.isBroken = false;
-            block.timer = 0.0f;
-
-            if (stage.touchBreakBlocks.Add(block)) {
-                ++c[t];
-            }
-
-            break;
-        }
-
         case EditorObjectType::BOTTOM_BREAK_BLOCK:
-        {
-            BottomBreakBlock block{};
-            block.rect = o.rect;
-            if (stage.bottomBreakBlocks.Add(block)) ++c[t];
-            break;
-        }
         case EditorObjectType::BREAKABLE_BLOCK:
-        {
-            BreakableBlock block{};
-            block.rect = o.rect;
-            block.isBroken = false;
-            if (stage.breakableBlocks.Add(block)) ++c[t];
-        }break;
         case EditorObjectType::GRAVITY_BLOCK:
         {
-            GravityBlock block{};
-            block.rect = o.rect;
-            if (stage.gravityBlocks.Add(block)) ++c[t];
-        }break;
+            if (GimmickFactory::AddToStage(o, stage)) {
+                c[t]++;
+            }
+        }
+
         case EditorObjectType::ITEM_BLOCK:
         {
             ItemBlock block{};

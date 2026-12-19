@@ -167,6 +167,7 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="GimmickFactory.cpp" />
     <ClCompile Include="Other\AudioManager.cpp" />
     <ClCompile Include="Other\CameraController.cpp" />
     <ClCompile Include="StageInit\ChengeStage.cpp" />
@@ -201,6 +202,7 @@
     <ClCompile Include="Ojisan\StageScreenPunch.cpp" />
     <ClCompile Include="Other\StageSnapPuzzle.cpp" />
     <ClCompile Include="Other\TitleTransition.cpp" />
+    <ClInclude Include="GimmickFactory.h" />
     <ClInclude Include="IBreakable.h" />
     <ClInclude Include="IGimmickGroup.h" />
     <ClInclude Include="IHazard.h" />
