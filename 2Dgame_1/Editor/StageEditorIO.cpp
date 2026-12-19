@@ -735,86 +735,21 @@ void EditorImportFromStage(StageEditor& ed, const Stage& s) {
         ed.objects.push_back(o);
     }
 
-    for (int i = 0; i < s.eventChangers.Size(); i++) {
-        const auto& ec = s.eventChangers.Get(i);
-        PlacedObject o;
-        o.type = EditorObjectType::EVENT_CHANGER;
-        o.rect = ec.rect;
-        InitDefaultParams(o);
-        o.params[0] = (float)ec.targetEventId;
-        o.params[1] = (float)ec.changedSpriteId;
-        o.params[2] = (float)ec.jumpMode;
-        o.params[3] = ec.restoreOnExit ? 1.0f : 0.0f;
-        o.params[4] = ec.oneShot ? 1.0f : 0.0f;
-        o.params[5] = static_cast<float>(ec.inputSignalId);
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.eventChangers.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.eventChangers.Get(i)));
     }
 
-    for (int i = 0; i < s.dragPieces.Size(); i++) {
-        const DragPiece& piece = s.dragPieces.GetInitial(i);
-
-        PlacedObject o;
-        o.type = EditorObjectType::DRAG_PIECE;
-        o.rect = piece.initialRect;
-        InitDefaultParams(o);
-
-        o.params[0] = static_cast<float>(piece.groupId);
-        o.params[1] = static_cast<float>(piece.pieceId);
-        o.params[2] = static_cast<float>(piece.currentSlotId);
-        o.params[3] = piece.returnOnMiss ? 1.0f : 0.0f;
-        o.params[4] = piece.allowSwap ? 1.0f : 0.0f;
-        o.params[5] = piece.lockOnSolve ? 1.0f : 0.0f;
-
-        o.spriteId = piece.spriteId;
-        o.rotation = piece.rotation;
-        o.flipX = piece.flipX;
-        o.flipY = piece.flipY;
-
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.dragPieces.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.dragPieces.GetInitial(i)));
     }
 
 
-    for (int i = 0; i < s.snapSlots.Size(); i++) {
-        const SnapSlot& slot = s.snapSlots.GetInitial(i);
-
-        PlacedObject o;
-        o.type = EditorObjectType::SNAP_SLOT;
-        o.rect = slot.rect;
-        InitDefaultParams(o);
-
-        o.params[0] = static_cast<float>(slot.groupId);
-        o.params[1] = static_cast<float>(slot.slotId);
-        o.params[2] = static_cast<float>(slot.requiredPieceId);
-        o.params[3] = slot.snapRadius;
-        o.params[4] = slot.showGuide ? 1.0f : 0.0f;
-        o.params[5] = slot.lockOnCorrect ? 1.0f : 0.0f;
-
-        o.spriteId = slot.spriteId;
-        o.rotation = slot.rotation;
-        o.flipX = slot.flipX;
-        o.flipY = slot.flipY;
-
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.snapSlots.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.snapSlots.GetInitial(i)));
     }
 
-    for (int i = 0; i < s.distanceTriggerPieces.Size(); i++) {
-        const DistanceTriggerPiece& trigger =
-            s.distanceTriggerPieces.GetInitial(i);
-        const DragPiece& piece = trigger.drag;
-        PlacedObject o;
-
-        o.type = EditorObjectType::DISTANCE_TRIGGER_PIECE;
-
-        // プレイ中に動かされた位置ではなく
-        // 初期配置位置をエディタへ戻す
-        o.rect = piece.initialRect;
-        InitDefaultParams(o);
-
-        o.params[0] = static_cast<float>(trigger.outputSignalId);
-        o.params[1] = trigger.detachDistance; o.params[2] = trigger.reattachDistance;
-        o.params[3] = piece.returnOnMiss ? 1.0f : 0.0f;
-        o.spriteId = piece.spriteId; o.rotation = piece.rotation; o.flipX = piece.flipX; o.flipY = piece.flipY;
-        ed.objects.push_back(o);
+    for (std::size_t i = 0; i < s.distanceTriggerPieces.Size(); ++i) {
+        ed.objects.push_back(GimmickAdapter::ToPlacedObject(s.distanceTriggerPieces.GetInitial(i)));
     }
 
     // ================================================================

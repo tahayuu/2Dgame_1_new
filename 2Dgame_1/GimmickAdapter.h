@@ -11,6 +11,10 @@ struct FallingPlatform;
 struct MovePlatformX;
 struct RotatingBall;
 struct TrackingHazard;
+struct EventChanger;
+struct DragPiece;
+struct SnapSlot;
+struct DistanceTriggerPiece;
 class GimmickAdapter {
 public:
 	static PlacedObject ToPlacedObject(const TouchBreakBlock& block);
@@ -23,4 +27,8 @@ public:
     static PlacedObject ToPlacedObject(const MovePlatformX& block);
     static PlacedObject ToPlacedObject(const RotatingBall& b);
     static PlacedObject ToPlacedObject(const TrackingHazard& th);
+    static PlacedObject ToPlacedObject(const EventChanger& ec);
+    static PlacedObject ToPlacedObject(const DragPiece& piece);
+    static PlacedObject ToPlacedObject(const SnapSlot& slot);
+    static PlacedObject ToPlacedObject(const DistanceTriggerPiece& trigger);
 };

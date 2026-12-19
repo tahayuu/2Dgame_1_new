@@ -76,3 +76,73 @@ PlacedObject GimmickAdapter::ToPlacedObject(const TrackingHazard& th) {
     o.params[3] = th.returnToStart ? 1.0f : 0.0f;
     return o;
 }
+
+PlacedObject GimmickAdapter::ToPlacedObject(const EventChanger& ec) {
+    PlacedObject o = ConvertRectObject(ec, EditorObjectType::EVENT_CHANGER);
+    o.params[0] = (float)ec.targetEventId;
+    o.params[1] = (float)ec.changedSpriteId;
+    o.params[2] = (float)ec.jumpMode;
+    o.params[3] = ec.restoreOnExit ? 1.0f : 0.0f;
+    o.params[4] = ec.oneShot ? 1.0f : 0.0f;
+    o.params[5] = static_cast<float>(ec.inputSignalId);
+    return o;
+}
+
+PlacedObject GimmickAdapter::ToPlacedObject(const DragPiece& piece) {
+
+    PlacedObject o;
+    o.type = EditorObjectType::DRAG_PIECE;
+    o.rect = piece.initialRect;
+    InitDefaultParams(o);
+
+    o.params[0] = static_cast<float>(piece.groupId);
+    o.params[1] = static_cast<float>(piece.pieceId);
+    o.params[2] = static_cast<float>(piece.currentSlotId);
+    o.params[3] = piece.returnOnMiss ? 1.0f : 0.0f;
+    o.params[4] = piece.allowSwap ? 1.0f : 0.0f;
+    o.params[5] = piece.lockOnSolve ? 1.0f : 0.0f;
+
+    o.spriteId = piece.spriteId;
+    o.rotation = piece.rotation;
+    o.flipX = piece.flipX;
+    o.flipY = piece.flipY;
+
+    return o;
+}
+
+PlacedObject GimmickAdapter::ToPlacedObject(const SnapSlot& slot) {
+
+    PlacedObject o = ConvertRectObject(slot, EditorObjectType::SNAP_SLOT);
+
+    o.params[0] = static_cast<float>(slot.groupId);
+    o.params[1] = static_cast<float>(slot.slotId);
+    o.params[2] = static_cast<float>(slot.requiredPieceId);
+    o.params[3] = slot.snapRadius;
+    o.params[4] = slot.showGuide ? 1.0f : 0.0f;
+    o.params[5] = slot.lockOnCorrect ? 1.0f : 0.0f;
+
+    o.spriteId = slot.spriteId;
+    o.rotation = slot.rotation;
+    o.flipX = slot.flipX;
+    o.flipY = slot.flipY;
+
+    return o;
+}
+
+PlacedObject GimmickAdapter::ToPlacedObject(const DistanceTriggerPiece& trigger) {
+    const DragPiece& piece = trigger.drag;
+    PlacedObject o;
+
+    o.type = EditorObjectType::DISTANCE_TRIGGER_PIECE;
+
+    // プレイ中に動かされた位置ではなく
+    // 初期配置位置をエディタへ戻す
+    o.rect = piece.initialRect;
+    InitDefaultParams(o);
+
+    o.params[0] = static_cast<float>(trigger.outputSignalId);
+    o.params[1] = trigger.detachDistance; o.params[2] = trigger.reattachDistance;
+    o.params[3] = piece.returnOnMiss ? 1.0f : 0.0f;
+    o.spriteId = piece.spriteId; o.rotation = piece.rotation; o.flipX = piece.flipX; o.flipY = piece.flipY;
+    return o;
+}
